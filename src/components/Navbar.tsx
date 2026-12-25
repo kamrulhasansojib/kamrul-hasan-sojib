@@ -1,21 +1,15 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { motion, AnimatePresence, useScroll, useSpring } from 'motion/react';
 import { Link, useLocation, useNavigate } from '../lib/router';
-import { 
-  Menu, 
-  X, 
-  Mail, 
-  Sun, 
-  Moon, 
-  ChevronDown, 
-  User, 
-  Briefcase, 
-  GraduationCap,
-  Award,
-  Sparkles,
-  Wrench,
-  Layers
+import {
+  Menu,
+  X,
+  Sun,
+  Moon,
+  ChevronDown
 } from 'lucide-react';
 import { ProfileData } from '../types';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface NavbarProps {
   profile: ProfileData;
@@ -25,7 +19,6 @@ interface NavbarProps {
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
-  profile,
   onOpenContact,
   isDarkMode = true,
   onToggleTheme
@@ -33,23 +26,29 @@ export const Navbar: React.FC<NavbarProps> = ({
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [aboutDropdownOpen, setAboutDropdownOpen] = useState(false);
-  const [mobileAboutOpen, setMobileAboutOpen] = useState(true);
-  
+  const [mobileAboutOpen, setMobileAboutOpen] = useState(false);
+
   const dropdownRef = useRef<HTMLDivElement>(null);
-  const closeTimeoutRef = useRef<NodeJS.Timeout | null>(null);
+  const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const location = useLocation();
   const navigate = useNavigate();
 
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, {
+    stiffness: 220,
+    damping: 32,
+    restDelta: 0.001
+  });
+
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      setScrolled(window.scrollY > 12);
     };
     window.addEventListener('scroll', handleScroll);
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
-  // Close desktop dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {
@@ -77,7 +76,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   const navigateToSection = (hash: string) => {
     setAboutDropdownOpen(false);
     setMobileMenuOpen(false);
-    
+
     if (location.pathname !== '/') {
       navigate('/' + hash);
     } else {
@@ -92,350 +91,323 @@ export const Navbar: React.FC<NavbarProps> = ({
   };
 
   return (
-    <header 
-      className={`fixed top-0 left-0 right-0 z-40 transition-all duration-300 ${
-        scrolled 
-          ? isDarkMode 
-            ? 'bg-black/85 backdrop-blur-md border-b border-zinc-800/80 py-3 shadow-xl'
-            : 'bg-white/90 backdrop-blur-md border-b border-slate-200 py-3 shadow-md'
-          : 'bg-transparent py-5'
+    <header
+      className={`fixed top-0 left-0 right-0 z-40 transition-[background-color,border-color] duration-150 ${
+        scrolled
+          ? 'bg-[var(--bg-canvas)]/90 backdrop-blur-md border-b border-hairline'
+          : 'bg-transparent border-b border-transparent'
       }`}
     >
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          
-          {/* Logo / Name Brand */}
-          <Link to="/" className="flex items-center gap-2 group shrink-0">
-            <span className={`font-extrabold text-xl sm:text-2xl tracking-tight transition-colors font-mono whitespace-nowrap ${
-              isDarkMode ? 'text-blue-400 group-hover:text-cyan-300' : 'text-blue-600 group-hover:text-cyan-600'
-            }`}>
-              &lt;Sojib /&gt;
-            </span>
-          </Link>
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 h-16 flex items-center justify-between gap-8">
+        {/* Zone 1: Brand wordmark */}
+        <Link
+          to="/"
+          onClick={() => {
+            if (location.pathname === '/') {
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }
+          }}
+          className="font-mono text-base font-medium tracking-tight text-ink-primary hover:opacity-75 transition-opacity duration-150 whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 dark:focus-visible:ring-white/40 rounded-md"
+        >
+          &lt;Sojib /&gt;
+        </Link>
 
-          {/* Desktop / Large Screen Nav Items */}
-          <nav className={`hidden lg:flex items-center gap-4 xl:gap-6 text-xs xl:text-sm font-semibold whitespace-nowrap ${
-            isDarkMode ? 'text-zinc-200' : 'text-slate-800'
-          }`}>
-            <button 
-              type="button" 
-              onClick={() => {
-                if (location.pathname !== '/') {
-                  navigate('/');
-                } else {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}
-              className="hover:text-cyan-400 transition-colors cursor-pointer"
+        {/* Zone 2: Primary navigation links */}
+        <nav className="hidden lg:flex items-center gap-6 text-sm font-medium text-ink-secondary whitespace-nowrap">
+          <div
+            ref={dropdownRef}
+            className="relative"
+            onMouseEnter={handleMouseEnter}
+            onMouseLeave={handleMouseLeave}
+          >
+            <button
+              type="button"
+              onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
+              className={`flex items-center gap-1 py-1.5 hover:text-ink-primary transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 dark:focus-visible:ring-white/40 rounded-md ${
+                aboutDropdownOpen ? 'text-ink-primary' : ''
+              }`}
+              aria-expanded={aboutDropdownOpen}
+              aria-haspopup="true"
             >
-              Home
-            </button>
-            
-            {/* About Dropdown (with Overview, Experience, Education & Certifications) */}
-            <div 
-              ref={dropdownRef}
-              className="relative"
-              onMouseEnter={handleMouseEnter}
-              onMouseLeave={handleMouseLeave}
-            >
-              <button
-                type="button"
-                onClick={() => setAboutDropdownOpen(!aboutDropdownOpen)}
-                className={`flex items-center gap-1.5 py-1.5 hover:text-cyan-400 transition-colors cursor-pointer focus:outline-none ${
-                  aboutDropdownOpen ? 'text-cyan-400' : ''
+              <span>About</span>
+              <ChevronDown
+                className={`w-4 h-4 stroke-[1.5] transition-transform duration-150 ${
+                  aboutDropdownOpen ? 'rotate-180 text-ink-primary' : 'text-ink-muted'
                 }`}
-                aria-expanded={aboutDropdownOpen}
-                aria-haspopup="true"
-              >
-                <span>About</span>
-                <ChevronDown className={`w-3.5 h-3.5 transition-transform duration-200 ${
-                  aboutDropdownOpen ? 'rotate-180 text-cyan-400' : 'text-zinc-400'
-                }`} />
-              </button>
+              />
+            </button>
 
-              {/* Minimalist Floating Dropdown Menu */}
+            <AnimatePresence>
               {aboutDropdownOpen && (
-                <div 
-                  className={`absolute top-full left-0 mt-1.5 w-48 p-1.5 rounded-xl shadow-xl border transition-all duration-150 z-50 backdrop-blur-xl ${
-                    isDarkMode 
-                      ? 'bg-zinc-950/95 border-zinc-800 text-zinc-200 shadow-cyan-950/20' 
-                      : 'bg-white/95 border-slate-200 text-slate-800 shadow-slate-300/40'
-                  }`}
+                <motion.div
+                  initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={{ opacity: 0, y: -4, scale: 0.98 }}
+                  transition={{ duration: 0.16, ease: EASE_OUT_EXPO }}
+                  className="absolute top-full left-0 mt-2 w-44 p-1.5 rounded-xl surface-card shadow-lg z-50 origin-top-left"
                 >
                   <button
                     type="button"
                     onClick={() => navigateToSection('#about')}
-                    className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all group cursor-pointer ${
-                      isDarkMode 
-                        ? 'hover:bg-zinc-800/80 hover:text-cyan-300 text-zinc-300' 
-                        : 'hover:bg-slate-100 hover:text-cyan-600 text-slate-700'
-                    }`}
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-normal text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] transition-colors duration-150 cursor-pointer"
                   >
-                    <User className="w-3.5 h-3.5 text-zinc-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>About Overview</span>
+                    Overview
                   </button>
-
                   <button
                     type="button"
                     onClick={() => navigateToSection('#experience')}
-                    className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all group cursor-pointer ${
-                      isDarkMode 
-                        ? 'hover:bg-zinc-800/80 hover:text-cyan-300 text-zinc-300' 
-                        : 'hover:bg-slate-100 hover:text-cyan-600 text-slate-700'
-                    }`}
-                  >
-                    <Briefcase className="w-3.5 h-3.5 text-zinc-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>Experience</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigateToSection('#experience')}
-                    className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all group cursor-pointer ${
-                      isDarkMode 
-                        ? 'hover:bg-zinc-800/80 hover:text-cyan-300 text-zinc-300' 
-                        : 'hover:bg-slate-100 hover:text-cyan-600 text-slate-700'
-                    }`}
-                  >
-                    <GraduationCap className="w-3.5 h-3.5 text-zinc-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>Education</span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => navigateToSection('#certifications')}
-                    className={`w-full text-left flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs font-semibold transition-all group cursor-pointer ${
-                      isDarkMode 
-                        ? 'hover:bg-zinc-800/80 hover:text-cyan-300 text-zinc-300' 
-                        : 'hover:bg-slate-100 hover:text-cyan-600 text-slate-700'
-                    }`}
-                  >
-                    <Award className="w-3.5 h-3.5 text-zinc-400 group-hover:text-cyan-400 transition-colors shrink-0" />
-                    <span>Certifications</span>
-                  </button>
-                </div>
-              )}
-            </div>
-
-            <button 
-              type="button"
-              onClick={() => navigateToSection('#skills')}
-              className="hover:text-cyan-400 transition-colors cursor-pointer"
-            >
-              Skills
-            </button>
-            
-            {/* Services link scrolling to #services on landing page */}
-            <button 
-              type="button" 
-              onClick={() => navigateToSection('#services')}
-              className="hover:text-cyan-400 transition-colors cursor-pointer"
-            >
-              Services
-            </button>
-
-            {/* Projects link scrolling to #projects on landing page */}
-            <button 
-              type="button" 
-              onClick={() => navigateToSection('#projects')}
-              className="hover:text-cyan-400 transition-colors cursor-pointer"
-            >
-              Projects
-            </button>
-            <button 
-              type="button"
-              onClick={() => navigateToSection('#contact')}
-              className="hover:text-cyan-400 transition-colors cursor-pointer"
-            >
-              Contact
-            </button>
-          </nav>
-
-          {/* Right Action Bar (Large Screens) */}
-          <div className="hidden lg:flex items-center gap-2.5 shrink-0">
-            {/* Dark / Light Mode Toggle Button */}
-            {onToggleTheme && (
-              <button
-                onClick={onToggleTheme}
-                aria-label="Toggle Dark or Light Mode"
-                className={`p-2 rounded-xl border transition-all duration-200 cursor-pointer flex items-center justify-center shrink-0 ${
-                  isDarkMode 
-                    ? 'bg-zinc-900/90 border-zinc-700/80 text-zinc-200 hover:text-amber-300 hover:border-amber-400/50 hover:bg-zinc-800'
-                    : 'bg-slate-200/90 border-slate-300 text-slate-800 hover:text-indigo-600 hover:border-indigo-400/50 hover:bg-slate-300'
-                }`}
-                title={isDarkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              >
-                {isDarkMode ? (
-                  <Sun className="w-4 h-4 text-amber-400" />
-                ) : (
-                  <Moon className="w-4 h-4 text-indigo-600" />
-                )}
-              </button>
-            )}
-
-            {/* Internship Contact CTA */}
-            <button
-              onClick={onOpenContact}
-              className="flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-black bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 transition-all shadow-md shadow-cyan-500/15 cursor-pointer active:scale-95 whitespace-nowrap shrink-0"
-            >
-              <Mail className="w-3.5 h-3.5 shrink-0" />
-              <span className="whitespace-nowrap">Hire Me</span>
-            </button>
-          </div>
-
-          {/* Mobile & Tablet Menu Trigger & Dark Mode Toggle */}
-          <div className="flex lg:hidden items-center gap-2 shrink-0">
-            {onToggleTheme && (
-              <button
-                onClick={onToggleTheme}
-                aria-label="Toggle Dark/Light Mode"
-                className={`p-2 rounded-xl border transition-all shrink-0 ${
-                  isDarkMode 
-                    ? 'bg-zinc-900 border-zinc-800 text-amber-400' 
-                    : 'bg-slate-200 border-slate-300 text-indigo-600'
-                }`}
-              >
-                {isDarkMode ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
-              </button>
-            )}
-
-            <button
-              onClick={onOpenContact}
-              aria-label="Hire Me"
-              className="p-2 rounded-xl text-black bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 transition-all cursor-pointer active:scale-95 shrink-0 flex items-center justify-center shadow-md shadow-cyan-500/15"
-              title="Hire Me"
-            >
-              <Mail className="w-4 h-4" />
-            </button>
-
-            <button
-              onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className={`p-2 rounded-xl border shrink-0 ${
-                isDarkMode 
-                  ? 'bg-zinc-900 border-zinc-800 text-zinc-300' 
-                  : 'bg-slate-200 border-slate-300 text-slate-800'
-              }`}
-            >
-              {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
-            </button>
-          </div>
-
-        </div>
-
-        {/* Mobile & Tablet Dropdown Nav */}
-        {mobileMenuOpen && (
-          <div className={`lg:hidden mt-4 pt-4 border-t rounded-2xl p-4 space-y-2.5 max-h-[80vh] overflow-y-auto ${
-            isDarkMode 
-              ? 'border-zinc-800 bg-zinc-950/95 text-zinc-200 backdrop-blur-xl' 
-              : 'border-slate-200 bg-white/95 text-slate-800 shadow-xl backdrop-blur-xl'
-          }`}>
-            <button 
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                if (location.pathname !== '/') {
-                  navigate('/');
-                } else {
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }
-              }}
-              className="block w-full text-left text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-            >
-              Home
-            </button>
-            
-            {/* Mobile About Item + Sublinks */}
-            <div>
-              <button
-                type="button"
-                onClick={() => setMobileAboutOpen(!mobileAboutOpen)}
-                className="w-full flex items-center justify-between text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-              >
-                <span>About</span>
-                <ChevronDown className={`w-4 h-4 transition-transform duration-200 ${
-                  mobileAboutOpen ? 'rotate-180 text-cyan-400' : 'text-zinc-500'
-                }`} />
-              </button>
-
-              {mobileAboutOpen && (
-                <div className="pl-3.5 my-1 space-y-1 border-l-2 border-zinc-800 ml-1.5">
-                  <button 
-                    type="button"
-                    onClick={() => navigateToSection('#about')}
-                    className="block w-full text-left text-sm font-medium hover:text-cyan-400 text-zinc-400 py-1 transition-colors cursor-pointer"
-                  >
-                    About Overview
-                  </button>
-                  <button 
-                    type="button"
-                    onClick={() => navigateToSection('#experience')}
-                    className="block w-full text-left text-sm font-medium hover:text-cyan-400 text-zinc-400 py-1 transition-colors cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-normal text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] transition-colors duration-150 cursor-pointer"
                   >
                     Experience
                   </button>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => navigateToSection('#education')}
-                    className="block w-full text-left text-sm font-medium hover:text-cyan-400 text-zinc-400 py-1 transition-colors cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-normal text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] transition-colors duration-150 cursor-pointer"
                   >
                     Education
                   </button>
-                  <button 
+                  <button
                     type="button"
                     onClick={() => navigateToSection('#certifications')}
-                    className="block w-full text-left text-sm font-medium hover:text-cyan-400 text-zinc-400 py-1 transition-colors cursor-pointer"
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm font-normal text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] transition-colors duration-150 cursor-pointer"
                   >
                     Certifications
                   </button>
-                </div>
+                </motion.div>
               )}
-            </div>
+            </AnimatePresence>
+          </div>
 
-            <button 
-              type="button"
-              onClick={() => navigateToSection('#skills')}
-              className="block w-full text-left text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-            >
-              Skills
-            </button>
-            <button 
-              type="button" 
-              onClick={() => navigateToSection('#services')}
-              className="block w-full text-left text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-            >
-              Services
-            </button>
-            <button 
-              type="button" 
-              onClick={() => navigateToSection('#projects')}
-              className="block w-full text-left text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-            >
-              Projects
-            </button>
-            <button 
-              type="button"
-              onClick={() => navigateToSection('#contact')}
-              className="block w-full text-left text-base font-semibold hover:text-cyan-400 py-1.5 transition-colors cursor-pointer"
-            >
-              Contact
-            </button>
+          <button
+            type="button"
+            onClick={() => navigateToSection('#skills')}
+            className="hover:text-ink-primary transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Skills
+          </button>
 
-            <div className="pt-2 flex flex-col gap-2">
+          <button
+            type="button"
+            onClick={() => navigateToSection('#services')}
+            className="hover:text-ink-primary transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Services
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateToSection('#projects')}
+            className="hover:text-ink-primary transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Projects
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigateToSection('#contact')}
+            className="hover:text-ink-primary transition-colors duration-150 cursor-pointer whitespace-nowrap shrink-0"
+          >
+            Contact
+          </button>
+        </nav>
+
+        {/* Zone 3: Theme switcher + primary CTA */}
+        <div className="hidden lg:flex items-center gap-3 shrink-0">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="w-9 h-9 rounded-lg surface-card hover:bg-[var(--bg-raised)] text-ink-secondary hover:text-ink-primary transition-colors duration-150 cursor-pointer flex items-center justify-center shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 dark:focus-visible:ring-white/40"
+            >
+              {isDarkMode ? (
+                <Sun className="w-4 h-4 stroke-[1.5]" />
+              ) : (
+                <Moon className="w-4 h-4 stroke-[1.5]" />
+              )}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onOpenContact}
+            className="btn-primary px-4 py-2 rounded-lg text-sm font-medium cursor-pointer active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-neutral-900/40 dark:focus-visible:ring-white/40"
+          >
+            Hire me
+          </button>
+        </div>
+
+        {/* Mobile Controls */}
+        <div className="flex lg:hidden items-center gap-2 shrink-0">
+          {onToggleTheme && (
+            <button
+              type="button"
+              onClick={onToggleTheme}
+              aria-label={isDarkMode ? 'Switch to light mode' : 'Switch to dark mode'}
+              className="w-9 h-9 rounded-lg surface-card text-ink-secondary hover:text-ink-primary flex items-center justify-center shrink-0 cursor-pointer"
+            >
+              {isDarkMode ? (
+                <Sun className="w-4 h-4 stroke-[1.5]" />
+              ) : (
+                <Moon className="w-4 h-4 stroke-[1.5]" />
+              )}
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            className="w-9 h-9 rounded-lg surface-card text-ink-primary flex items-center justify-center shrink-0 cursor-pointer"
+          >
+            {mobileMenuOpen ? (
+              <X className="w-4 h-4 stroke-[1.5]" />
+            ) : (
+              <Menu className="w-4 h-4 stroke-[1.5]" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Mobile Dropdown Drawer */}
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <motion.div
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: 'auto' }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.22, ease: EASE_OUT_EXPO }}
+            className="lg:hidden border-t border-hairline bg-[var(--bg-canvas)] overflow-hidden"
+          >
+            <div className="px-6 py-4 space-y-1 max-h-[80vh] overflow-y-auto">
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
-                  onOpenContact();
+                  if (location.pathname !== '/') {
+                    navigate('/');
+                  } else {
+                    window.scrollTo({ top: 0, behavior: 'smooth' });
+                  }
                 }}
-                className="w-full py-3 rounded-xl text-sm font-bold text-black bg-gradient-to-r from-cyan-400 to-teal-300 hover:from-cyan-300 hover:to-teal-200 text-center shadow-md shadow-cyan-500/15 cursor-pointer"
+                className="w-full text-left py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
               >
-                Hire Me
+                Home
               </button>
-            </div>
-          </div>
-        )}
 
-      </div>
+              <div>
+                <button
+                  type="button"
+                  onClick={() => setMobileAboutOpen(!mobileAboutOpen)}
+                  className="w-full flex items-center justify-between py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
+                >
+                  <span>About</span>
+                  <ChevronDown
+                    className={`w-4 h-4 stroke-[1.5] text-ink-muted transition-transform duration-150 ${
+                      mobileAboutOpen ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
+
+                <AnimatePresence>
+                  {mobileAboutOpen && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                      className="pl-4 pb-2 space-y-1 border-l border-hairline ml-1 overflow-hidden"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => navigateToSection('#about')}
+                        className="block w-full text-left py-1.5 text-sm text-ink-secondary hover:text-ink-primary cursor-pointer"
+                      >
+                        Overview
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateToSection('#experience')}
+                        className="block w-full text-left py-1.5 text-sm text-ink-secondary hover:text-ink-primary cursor-pointer"
+                      >
+                        Experience
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateToSection('#education')}
+                        className="block w-full text-left py-1.5 text-sm text-ink-secondary hover:text-ink-primary cursor-pointer"
+                      >
+                        Education
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => navigateToSection('#certifications')}
+                        className="block w-full text-left py-1.5 text-sm text-ink-secondary hover:text-ink-primary cursor-pointer"
+                      >
+                        Certifications
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => navigateToSection('#skills')}
+                className="w-full text-left py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
+              >
+                Skills
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateToSection('#services')}
+                className="w-full text-left py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
+              >
+                Services
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateToSection('#projects')}
+                className="w-full text-left py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
+              >
+                Projects
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigateToSection('#contact')}
+                className="w-full text-left py-2.5 text-sm font-medium text-ink-primary hover:text-accent transition-colors cursor-pointer"
+              >
+                Contact
+              </button>
+
+              <div className="pt-3">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMobileMenuOpen(false);
+                    onOpenContact();
+                  }}
+                  className="btn-primary w-full py-2.5 rounded-lg text-sm font-medium text-center cursor-pointer"
+                >
+                  Hire me
+                </button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Scroll Progress Hairline */}
+      <motion.div
+        style={{ scaleX }}
+        className="h-[2px] w-full bg-neutral-900/85 dark:bg-white/90 origin-left"
+        aria-hidden="true"
+      />
     </header>
   );
 };
-

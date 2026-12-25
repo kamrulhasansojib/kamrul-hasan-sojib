@@ -1,241 +1,341 @@
-import React, { useState, useRef } from 'react';
-import { ExternalLink, Github, ArrowUpRight, Sparkles, ChevronLeft, ChevronRight, ArrowRight } from 'lucide-react';
+import React, { useState, useRef, useMemo, useEffect } from 'react';
+import { motion } from 'motion/react';
+import {
+  ExternalLink,
+  Github,
+  ArrowUpRight,
+  ChevronLeft,
+  ChevronRight,
+  ArrowRight
+} from 'lucide-react';
 import { Link } from '../lib/router';
 import { Project } from '../types';
 import { resolveImageUrl } from '../utils/imageUtils';
-import { getCategoryBadgeClass } from '../utils/categoryUtils';
+import { EASE_OUT_EXPO, Reveal } from './MotionPrimitives';
 
 interface ProjectsSectionProps {
   projects: Project[];
   onSelectProject: (project: Project) => void;
 }
 
+const filterTabs = ['All', 'Full Stack', 'Frontend', 'AI & ML'] as const;
+type ProjectFilter = (typeof filterTabs)[number];
+
 export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
   projects,
   onSelectProject
 }) => {
+  const [selectedCategory, setSelectedCategory] = useState<ProjectFilter>('All');
   const [activeProjectIndex, setActiveProjectIndex] = useState<number>(0);
-
   const scrollRef = useRef<HTMLDivElement>(null);
+
+  const filteredProjects = useMemo(() => {
+    if (selectedCategory === 'All') return projects;
+    return projects.filter((project) => {
+      const cat = project.category.toLowerCase();
+      if (selectedCategory === 'Full Stack') {
+        return cat.includes('full stack') || cat.includes('fullstack');
+      }
+      if (selectedCategory === 'Frontend') {
+        return cat.includes('frontend');
+      }
+      if (selectedCategory === 'AI & ML') {
+        return cat.includes('ai') || cat.includes('machine learning');
+      }
+      return true;
+    });
+  }, [projects, selectedCategory]);
+
+  useEffect(() => {
+    setActiveProjectIndex(0);
+    if (scrollRef.current) {
+      scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
+    }
+  }, [selectedCategory]);
 
   const handleScroll = () => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
     const scrollPosition = container.scrollLeft;
-    const cardWidth = container.firstElementChild ? (container.firstElementChild as HTMLElement).offsetWidth + 24 : 350;
+    const cardWidth = container.firstElementChild
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 24
+      : 350;
     const index = Math.round(scrollPosition / cardWidth);
-    setActiveProjectIndex(Math.min(Math.max(0, index), projects.length - 1));
+    setActiveProjectIndex(
+      Math.min(Math.max(0, index), Math.max(0, filteredProjects.length - 1))
+    );
   };
 
   const slideLeft = () => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const cardWidth = container.firstElementChild ? (container.firstElementChild as HTMLElement).offsetWidth + 24 : 350;
+    const cardWidth = container.firstElementChild
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 24
+      : 350;
     container.scrollBy({ left: -cardWidth, behavior: 'smooth' });
   };
 
   const slideRight = () => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const cardWidth = container.firstElementChild ? (container.firstElementChild as HTMLElement).offsetWidth + 24 : 350;
+    const cardWidth = container.firstElementChild
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 24
+      : 350;
     container.scrollBy({ left: cardWidth, behavior: 'smooth' });
   };
 
   const scrollToIndex = (index: number) => {
     if (!scrollRef.current) return;
     const container = scrollRef.current;
-    const cardWidth = container.firstElementChild ? (container.firstElementChild as HTMLElement).offsetWidth + 24 : 350;
+    const cardWidth = container.firstElementChild
+      ? (container.firstElementChild as HTMLElement).offsetWidth + 24
+      : 350;
     container.scrollTo({ left: index * cardWidth, behavior: 'smooth' });
     setActiveProjectIndex(index);
   };
 
   return (
-    <section id="projects" className="py-20 bg-black text-white border-b border-zinc-900/80 relative overflow-hidden">
-      
-      {/* Background ambient glow */}
-      <div className="absolute top-1/3 left-1/4 w-[400px] h-[250px] bg-blue-600/5 blur-[100px] rounded-full pointer-events-none" />
+    <section
+      id="projects"
+      className="relative py-20 lg:py-24 surface-canvas border-b border-hairline overflow-hidden"
+    >
+      {/* Subtle Monochrome Architectural Backdrop */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-40 dark:opacity-25"
+          style={{
+            backgroundImage:
+              'linear-gradient(to right, var(--border-hairline) 1px, transparent 1px), linear-gradient(to bottom, var(--border-hairline) 1px, transparent 1px)',
+            backgroundSize: '56px 56px',
+            maskImage: 'radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 85% 75% at 50% 45%, #000 25%, transparent 100%)'
+          }}
+        />
+        <div className="absolute -bottom-32 left-[14%] w-[420px] h-[420px] rounded-full blur-3xl bg-neutral-900/[0.03] dark:bg-white/[0.035]" />
+      </div>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-        
-        {/* Section Header & Controls */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between mb-8 gap-6">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-blue-950/60 text-blue-400 border border-blue-500/20 mb-3">
-              <Sparkles className="w-4 h-4" />
-              <span>Portfolio Showcase ({projects.length} Total)</span>
-            </div>
-            <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-              Featured Projects
+      <div className="relative max-w-6xl mx-auto px-6 sm:px-8">
+        {/* Section Header + Filter Tabs + Desktop Slider Controls */}
+        <Reveal className="flex flex-col lg:flex-row lg:items-end justify-between mb-10 gap-6">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs text-ink-muted mb-2 tabular-nums">
+              04 · Selected work ({projects.length})
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">
+              Featured projects
             </h2>
-            <p className="text-zinc-300 text-sm sm:text-base lg:text-lg mt-3 max-w-2xl leading-relaxed">
-              Selected projects showcasing React UI, API integration, and AI-powered features.
+            <p className="text-ink-secondary text-base mt-3 leading-relaxed font-normal">
+              Full-stack web applications, React interfaces, and applied machine learning tools.
             </p>
           </div>
 
-          {/* Slider Navigation Arrows (Hidden on mobile & tablet) */}
-          <div className="hidden lg:flex items-center gap-2 shrink-0 self-end">
-            <button
-              type="button"
-              onClick={slideLeft}
-              disabled={activeProjectIndex === 0}
-              className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
-                activeProjectIndex === 0
-                  ? 'bg-zinc-950 border-zinc-900 text-zinc-700 cursor-not-allowed'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:bg-zinc-800 shadow-md'
-              }`}
-              aria-label="Previous Project"
+          <div className="flex flex-wrap items-center justify-between lg:justify-end gap-3 shrink-0">
+            {/* Monochrome Interactive Category Filter Tabs */}
+            <div
+              role="tablist"
+              aria-label="Filter featured projects"
+              className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-raised)] border border-hairline overflow-x-auto max-w-full scrollbar-none"
             >
-              <ChevronLeft className="w-5 h-5" />
-            </button>
+              {filterTabs.map((tab) => {
+                const isActive = selectedCategory === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedCategory(tab)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-xs'
+                        : 'text-ink-secondary hover:text-ink-primary'
+                    }`}
+                  >
+                    {tab}
+                  </button>
+                );
+              })}
+            </div>
 
-            <button
-              type="button"
-              onClick={slideRight}
-              disabled={activeProjectIndex >= projects.length - 1}
-              className={`p-2.5 rounded-xl border transition-all cursor-pointer ${
-                activeProjectIndex >= projects.length - 1
-                  ? 'bg-zinc-950 border-zinc-900 text-zinc-700 cursor-not-allowed'
-                  : 'bg-zinc-900 border-zinc-800 text-zinc-300 hover:text-cyan-400 hover:border-cyan-500/50 hover:bg-zinc-800 shadow-md'
-              }`}
-              aria-label="Next Project"
-            >
-              <ChevronRight className="w-5 h-5" />
-            </button>
+            {/* Slider Navigation Arrows (Hidden on mobile & tablet) */}
+            {filteredProjects.length > 1 && (
+              <div className="hidden lg:flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={slideLeft}
+                  disabled={activeProjectIndex === 0}
+                  className={`w-9 h-9 rounded-lg border border-hairline flex items-center justify-center transition-colors duration-150 ${
+                    activeProjectIndex === 0
+                      ? 'surface-canvas text-ink-muted opacity-40 cursor-not-allowed'
+                      : 'surface-card text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] cursor-pointer'
+                  }`}
+                  aria-label="Previous project"
+                >
+                  <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={slideRight}
+                  disabled={activeProjectIndex >= filteredProjects.length - 1}
+                  className={`w-9 h-9 rounded-lg border border-hairline flex items-center justify-center transition-colors duration-150 ${
+                    activeProjectIndex >= filteredProjects.length - 1
+                      ? 'surface-canvas text-ink-muted opacity-40 cursor-not-allowed'
+                      : 'surface-card text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] cursor-pointer'
+                  }`}
+                  aria-label="Next project"
+                >
+                  <ChevronRight className="w-4 h-4 stroke-[1.5]" />
+                </button>
+              </div>
+            )}
           </div>
-        </div>
+        </Reveal>
 
         {/* Projects Slider Track */}
-        <div className="relative group/track">
-          
+        <div>
           <div
             ref={scrollRef}
             onScroll={handleScroll}
-            className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-none py-4 px-1 scroll-smooth"
-            style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}
+            className="flex gap-6 overflow-x-auto snap-x snap-mandatory scrollbar-none py-2 scroll-smooth"
           >
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                onClick={() => onSelectProject(project)}
-                className="snap-start shrink-0 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] group relative bg-[#0d0d0f] rounded-2xl border border-zinc-800/80 overflow-hidden hover:border-blue-500/40 transition-all duration-300 hover:shadow-[0_0_30px_rgba(59,130,246,0.12)] cursor-pointer flex flex-col justify-between min-h-[480px]"
-              >
-                {/* Project Image Container */}
-                <div className="relative h-52 sm:h-56 overflow-hidden bg-zinc-900">
-                  <img
-                    src={resolveImageUrl(project.image, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop')}
-                    alt={project.title}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+            {filteredProjects.map((project, idx) => (
+              <motion.article
+                  key={project.id}
+                  layout
+                  initial={{ opacity: 0, y: 14 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  transition={{
+                    duration: 0.42,
+                    delay: Math.min(idx * 0.05, 0.2),
+                    ease: EASE_OUT_EXPO
+                  }}
+                  onClick={() => onSelectProject(project)}
+                  className="group relative snap-start shrink-0 w-full md:w-[calc(50%-0.75rem)] lg:w-[calc(33.333%-1rem)] bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-hairline rounded-xl overflow-hidden hover:-translate-y-1 hover:border-neutral-400 dark:hover:border-white/30 transition-[transform,border-color,box-shadow] duration-200 cursor-pointer flex flex-col justify-between min-h-[450px] shadow-xs"
+                >
+                  {/* Top Monochrome Hairline Highlight on Card Hover */}
+                  <div
+                    aria-hidden="true"
+                    className="pointer-events-none absolute top-0 left-0 right-0 z-20 h-[1.5px] bg-gradient-to-r from-transparent via-neutral-900/50 dark:via-white/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
                   />
-                  <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent z-10" />
 
-                  {/* Category Pill */}
-                  <div className="absolute top-4 left-4 z-20">
-                    <span className={`px-3.5 py-1.5 rounded-full text-xs font-bold font-mono tracking-wide backdrop-blur-md border shadow-md ${getCategoryBadgeClass(project.category)}`}>
-                      {project.category}
-                    </span>
+                  {/* Project Image Frame */}
+                  <div className="relative h-52 overflow-hidden bg-[var(--bg-raised)] border-b border-hairline">
+                    <img
+                      src={resolveImageUrl(
+                        project.image,
+                        'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop'
+                      )}
+                      alt={project.title}
+                      referrerPolicy="no-referrer"
+                      className="w-full h-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/15 to-transparent pointer-events-none" />
+
+                    {/* Clean Editorial Bottom Overlay inside Frame */}
+                    <div className="absolute bottom-3 left-4 right-4 flex items-center justify-between gap-2 pointer-events-none">
+                      <span className="font-mono text-[11px] text-white/85 tabular-nums">
+                        {String(idx + 1).padStart(2, '0')} · {project.category}
+                      </span>
+                      <span className="inline-flex items-center gap-1 font-mono text-[11px] text-white opacity-0 translate-y-1 group-hover:opacity-100 group-hover:translate-y-0 transition-all duration-200">
+                        <span>Case study</span>
+                        <ArrowUpRight className="w-3.5 h-3.5 stroke-[1.6]" />
+                      </span>
+                    </div>
                   </div>
-                </div>
 
-                {/* Content & Action Buttons */}
-                <div className="p-6 flex flex-col justify-between flex-1">
-                  <div>
-                    {/* Tech Tag Pills above title */}
-                    <div className="flex flex-wrap gap-2 mb-4">
-                      {project.tags.map((tag, idx) => (
-                        <span
-                          key={idx}
-                          className="px-3 py-1 rounded-lg text-xs sm:text-sm font-mono font-bold tracking-wider text-blue-400 bg-blue-950/40 border border-blue-500/30 shadow-sm"
-                        >
-                          {tag}
-                        </span>
-                      ))}
+                  {/* Card Content */}
+                  <div className="p-6 flex flex-col justify-between flex-1">
+                    <div>
+                      {/* Quiet Unboxed Monospace Role & Stack */}
+                      <p className="text-xs font-mono text-ink-muted mb-2.5 truncate">
+                        {project.tags.slice(0, 4).join(' · ')}
+                      </p>
+
+                      <h3 className="text-xl font-semibold text-ink-primary transition-colors duration-150 mb-2.5 leading-snug">
+                        {project.title}
+                      </h3>
+
+                      <p className="text-ink-secondary text-sm leading-relaxed line-clamp-3 mb-5">
+                        {project.description}
+                      </p>
                     </div>
 
-                    {/* Title */}
-                    <h3 className="text-2xl sm:text-3xl font-bold text-white group-hover:text-blue-400 transition-colors mb-3 leading-snug">
-                      {project.title}
-                    </h3>
+                    {/* Monochrome Card Footer Actions */}
+                    <div className="flex items-center gap-2 pt-4 border-t border-hairline mt-auto">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 flex-1 py-2 px-4 rounded-lg text-sm font-medium flex items-center justify-center gap-1.5 cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap"
+                      >
+                        <span>Live demo</span>
+                        <ExternalLink className="w-4 h-4 stroke-[1.5] shrink-0" />
+                      </a>
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onSelectProject(project);
+                        }}
+                        className="btn-secondary w-9 h-9 rounded-lg shrink-0 flex items-center justify-center cursor-pointer"
+                        title="View project details"
+                        aria-label="View project details"
+                      >
+                        <ArrowUpRight className="w-4 h-4 stroke-[1.5]" />
+                      </button>
 
-                    {/* Description */}
-                    <p className="text-zinc-300 text-base leading-relaxed line-clamp-3 mb-6">
-                      {project.description}
-                    </p>
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        className="btn-secondary w-9 h-9 rounded-lg shrink-0 flex items-center justify-center"
+                        title="Source code"
+                        aria-label="Source code"
+                      >
+                        <Github className="w-4 h-4 stroke-[1.5]" />
+                      </a>
+                    </div>
                   </div>
-
-                  {/* Bottom Action Buttons */}
-                  <div className="flex items-center gap-2.5 pt-2 mt-auto">
-                    <a
-                      href={project.liveUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="flex-1 py-2.5 px-4 rounded-xl bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:from-cyan-300 hover:to-blue-300 text-black font-bold text-sm sm:text-sm flex items-center justify-center gap-1.5 shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:shadow-[0_0_30px_rgba(56,189,248,0.45)] transition-all cursor-pointer active:scale-95"
-                    >
-                      <span>Live Demo</span>
-                      <ExternalLink className="w-4 h-4 shrink-0 text-black" />
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => onSelectProject(project)}
-                      className="p-2.5 rounded-xl bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 hover:text-cyan-400 hover:border-cyan-500/50 transition-colors shrink-0 flex items-center justify-center shadow-sm modal-github-btn cursor-pointer"
-                      title="View Project Details"
-                      aria-label="View Project Details"
-                    >
-                      <ArrowUpRight className="w-4 h-4" />
-                    </button>
-                    <a
-                      href={project.githubUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      onClick={(e) => e.stopPropagation()}
-                      className="p-2.5 rounded-xl bg-zinc-800 border border-zinc-700 hover:bg-zinc-700 text-zinc-200 hover:text-white transition-colors shrink-0 flex items-center justify-center shadow-sm modal-github-btn"
-                      title="Source Code"
-                      aria-label="Source Code"
-                    >
-                      <Github className="w-4 h-4" />
-                    </a>
-                  </div>
-                </div>
-
-              </div>
+                </motion.article>
             ))}
           </div>
 
-          {/* Slider Pagination & View All Projects Controls Bar (Single row on mobile & desktop) */}
-          <div className="mt-8 flex items-center justify-between gap-3 border-t border-zinc-900 pt-5">
-            
-            {/* Left side: View all CTA Button */}
+          {/* Bottom Controls Bar (Single row on mobile & desktop) */}
+          <div className="mt-8 flex items-center justify-between gap-3 border-t border-hairline pt-5">
             <div>
               <Link
                 to="/projects"
-                className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 sm:px-6 sm:py-3 rounded-xl text-xs sm:text-sm font-bold text-black bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:shadow-[0_0_30px_rgba(56,189,248,0.45)] transition-all cursor-pointer active:scale-95 group whitespace-nowrap"
+                className="bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 inline-flex items-center justify-center gap-1.5 px-4 py-2 sm:px-5 sm:py-2.5 rounded-lg text-xs sm:text-sm font-medium cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap"
               >
                 <span className="sm:hidden">View all</span>
                 <span className="hidden sm:inline">View all projects</span>
-                <ArrowRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 group-hover:translate-x-1 transition-transform shrink-0" />
+                <ArrowRight className="w-4 h-4 stroke-[1.5] shrink-0" />
               </Link>
             </div>
 
-            {/* Right side: Project status (desktop only) + Interactive Dots (mobile & desktop) */}
-            {projects.length > 1 && (
+            {filteredProjects.length > 1 && (
               <div className="flex items-center gap-3 sm:gap-4">
-                {/* Card Indicator Text (Hidden on mobile, visible on desktop) */}
-                <div className="hidden sm:block text-xs font-mono text-zinc-500">
-                  Project <span className="text-cyan-400 font-bold">{activeProjectIndex + 1}</span> of <span className="text-zinc-300">{projects.length}</span>
+                <div className="hidden sm:block text-xs font-mono text-ink-muted tabular-nums">
+                  Project{' '}
+                  <span className="text-ink-primary font-medium">{activeProjectIndex + 1}</span> of{' '}
+                  <span className="text-ink-secondary">{filteredProjects.length}</span>
                 </div>
 
-                {/* Interactive Dots */}
-                <div className="flex items-center gap-1.5 sm:gap-2">
-                  {projects.map((project, index) => (
+                <div className="flex items-center gap-1.5">
+                  {filteredProjects.map((project, index) => (
                     <button
                       key={project.id}
                       type="button"
                       onClick={() => scrollToIndex(index)}
-                      className={`h-2 sm:h-2.5 rounded-full transition-all cursor-pointer ${
+                      className={`h-2 rounded-full transition-[width,background-color] duration-150 cursor-pointer ${
                         activeProjectIndex === index
-                          ? 'w-6 sm:w-8 bg-cyan-400 shadow-sm shadow-cyan-400/50'
-                          : 'w-2 sm:w-2.5 bg-zinc-800 hover:bg-zinc-700'
+                          ? 'w-6 bg-neutral-900 dark:bg-white'
+                          : 'w-2 bg-[var(--border-strong)] hover:bg-ink-muted'
                       }`}
                       aria-label={`Go to project slide ${index + 1}`}
                     />
@@ -243,16 +343,9 @@ export const ProjectsSection: React.FC<ProjectsSectionProps> = ({
                 </div>
               </div>
             )}
-
           </div>
-
         </div>
-
       </div>
-
     </section>
   );
 };
-
-
-

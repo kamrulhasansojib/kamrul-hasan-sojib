@@ -1,65 +1,81 @@
 import React, { useState, useEffect } from 'react';
-import { 
-  X, 
-  ExternalLink, 
-  Github, 
-  CheckCircle2, 
-  AlertCircle, 
-  Code2, 
-  ImageIcon, 
-  ChevronLeft, 
+import { motion, AnimatePresence } from 'motion/react';
+import {
+  X,
+  ExternalLink,
+  Github,
+  CheckCircle2,
+  AlertCircle,
+  Code2,
+  ChevronLeft,
   ChevronRight,
-  Layers
+  Maximize2,
+  Minimize2,
+  Briefcase
 } from 'lucide-react';
 import { Project } from '../types';
 import { resolveImageUrl } from '../utils/imageUtils';
-import { getCategoryBadgeClass } from '../utils/categoryUtils';
+import { EASE_OUT_EXPO } from './MotionPrimitives';
 
 interface ProjectModalProps {
   project: Project | null;
   onClose: () => void;
 }
 
+type ModalTab = 'brief' | 'story';
+
 export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) => {
   const [activeImageIndex, setActiveImageIndex] = useState<number>(0);
+  const [activeTab, setActiveTab] = useState<ModalTab>('brief');
+  const [isGalleryExpanded, setIsGalleryExpanded] = useState<boolean>(false);
 
-  // Reset active image index when project changes
+  const screenshots: string[] = project
+    ? project.screenshots && project.screenshots.length > 0
+      ? project.screenshots
+      : [project.image]
+    : [];
+
   useEffect(() => {
     setActiveImageIndex(0);
+    setActiveTab('brief');
+    setIsGalleryExpanded(false);
   }, [project?.id]);
 
-  // Handle escape key
   useEffect(() => {
+    if (!project) return;
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
-        onClose();
+        if (isGalleryExpanded) {
+          setIsGalleryExpanded(false);
+        } else {
+          onClose();
+        }
+      } else if (e.key === 'ArrowLeft' && screenshots.length > 1) {
+        setActiveImageIndex((prev) => (prev > 0 ? prev - 1 : screenshots.length - 1));
+      } else if (e.key === 'ArrowRight' && screenshots.length > 1) {
+        setActiveImageIndex((prev) => (prev < screenshots.length - 1 ? prev + 1 : 0));
       }
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [onClose]);
+  }, [project, onClose, isGalleryExpanded, screenshots.length]);
 
-  if (!project) return null;
-
-  // Extract screenshots list (ensuring at least 1 image is present)
-  const screenshots: string[] = (project.screenshots && project.screenshots.length > 0)
-    ? project.screenshots
-    : [project.image];
-
-  // Extract exactly 3 key features
-  const keyFeatures: string[] = (project.keyFeatures && project.keyFeatures.length > 0)
-    ? project.keyFeatures.slice(0, 3)
-    : (project.highlights && project.highlights.length > 0)
-      ? project.highlights.slice(0, 3)
+  const keyFeatures: string[] = project
+    ? project.keyFeatures && project.keyFeatures.length > 0
+      ? project.keyFeatures
+      : project.highlights && project.highlights.length > 0
+      ? project.highlights
       : [
-          'High-performance responsive UI optimized across all viewports',
-          'Robust state management and real-time data synchronization',
-          'Modular component architecture with type-safe interfaces'
-        ];
+          'Responsive UI optimized across mobile and desktop viewports',
+          'Predictable state management and data synchronization',
+          'Modular component architecture with TypeScript interfaces'
+        ]
+    : [];
 
-  // Problem statement fallback
-  const problemStatement: string = project.problem || 
-    'Users and businesses frequently struggle with fragmented workflows, slow interface performance, and lack of real-time visibility into mission-critical data.';
+  const problemStatement: string = project
+    ? project.problem ||
+      'Users frequently run into fragmented workflows, slow feedback cycles, and unclear state visibility.'
+    : '';
 
   const handlePrevImage = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -72,226 +88,437 @@ export const ProjectModal: React.FC<ProjectModalProps> = ({ project, onClose }) 
   };
 
   return (
-    <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 md:p-6 bg-black/85 backdrop-blur-md animate-in fade-in duration-200"
-      onClick={onClose}
-    >
-      <div 
-        className="project-modal-dialog relative w-full max-w-4xl bg-zinc-950 border border-zinc-800 rounded-2xl overflow-hidden shadow-2xl text-white max-h-[92vh] flex flex-col"
-        onClick={(e) => e.stopPropagation()}
-      >
-        
-        {/* Modal Scrollable Container (Includes Main Image + Content for full fluid scrolling) */}
-        <div className="overflow-y-auto flex-1 w-full relative">
-          
-          {/* Main Top Header Image (Scrollable) */}
-          <div className="relative h-52 sm:h-64 md:h-72 w-full bg-zinc-900 overflow-hidden">
-            <img
-              src={resolveImageUrl(screenshots[activeImageIndex] || project.image, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop')}
-              alt={project.title}
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover transition-all duration-300"
-            />
-            
-            {/* Subtle Gradient Shadow on image */}
-            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/30 pointer-events-none" />
-
-            {/* Category badge directly ON the top image */}
-            <div className="absolute bottom-4 left-4 sm:left-6 z-20">
-              <span className={`px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-bold font-mono border backdrop-blur-md shadow-lg ${getCategoryBadgeClass(project.category)}`}>
-                {project.category}
-              </span>
-            </div>
-
-            {/* Close button positioned on top right */}
-            <button
-              type="button"
-              onClick={onClose}
-              className="absolute top-4 right-4 z-30 p-2.5 rounded-full bg-black/80 hover:bg-black text-white shadow-xl border border-white/20 transition-transform active:scale-95 modal-close-btn cursor-pointer"
-              title="Close modal"
-            >
-              <X className="w-5 h-5 stroke-[2.5]" />
-            </button>
-          </div>
-
-          {/* Modal Body Content */}
-          <div className="p-5 sm:p-6 md:p-8 space-y-6">
-            
-            {/* Project Title Header */}
-            <div className="pb-4 border-b border-zinc-800 modal-header-section">
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight leading-tight modal-main-title">
-                {project.title}
-              </h2>
-            </div>
-
-            {/* 1. Problem Section (Subtle Neutral Contrast) */}
-            <div className="rounded-xl p-4 sm:p-5 bg-zinc-900/80 border border-zinc-800 modal-problem-card">
-              <div className="flex items-center gap-2 mb-2 text-zinc-300 font-bold text-xs sm:text-sm uppercase tracking-wider modal-problem-heading">
-                <AlertCircle className="w-4 h-4 shrink-0 text-cyan-400" />
-                <span>Problem Statement</span>
+    <AnimatePresence>
+      {project && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.18 }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 md:p-8 bg-black/85 backdrop-blur-md"
+          onClick={onClose}
+        >
+          <motion.div
+            initial={{ opacity: 0, scale: 0.96, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.97, y: 8 }}
+            transition={{ duration: 0.26, ease: EASE_OUT_EXPO }}
+            className="relative w-full max-w-5xl surface-card rounded-2xl overflow-hidden shadow-2xl max-h-[90vh] flex flex-col border border-[var(--border-strong)]"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Top Monochrome Studio Header Bar */}
+            <div className="flex items-center justify-between gap-4 px-5 sm:px-7 py-3.5 border-b border-hairline bg-[var(--bg-surface)] shrink-0">
+              <div className="flex items-center gap-2.5 min-w-0 font-mono text-xs text-ink-muted">
+                <span className="text-ink-primary font-medium truncate">
+                  {project.category}
+                </span>
+                {project.role && (
+                  <>
+                    <span aria-hidden="true">·</span>
+                    <span className="hidden sm:inline truncate">{project.role}</span>
+                  </>
+                )}
               </div>
-              <p className="text-zinc-300 text-sm sm:text-base leading-relaxed modal-problem-text">
-                {problemStatement}
-              </p>
-            </div>
 
-            {/* 2. Project Long Description */}
-            <div>
-              <h4 className="text-xs sm:text-sm font-bold text-zinc-400 uppercase tracking-wider mb-2.5 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-cyan-400" />
-                <span>Project Overview</span>
-              </h4>
-              <div className="space-y-3">
-                {project.longDescription.split('\n\n').map((paragraph, idx) => (
-                  <p key={idx} className="text-zinc-300 leading-relaxed text-sm sm:text-base">
-                    {paragraph}
-                  </p>
-                ))}
+              <div className="flex items-center gap-2 shrink-0">
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-hairline text-xs font-medium text-ink-secondary hover:text-ink-primary hover:bg-[var(--bg-raised)] transition-colors whitespace-nowrap"
+                >
+                  <Github className="w-3.5 h-3.5 stroke-[1.5]" />
+                  <span>Source</span>
+                </a>
+                <a
+                  href={project.liveUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 text-xs font-medium transition-colors whitespace-nowrap"
+                >
+                  <span>Live preview</span>
+                  <ExternalLink className="w-3.5 h-3.5 stroke-[1.5]" />
+                </a>
+                <button
+                  type="button"
+                  onClick={onClose}
+                  aria-label="Close modal"
+                  className="w-8 h-8 rounded-lg border border-hairline bg-[var(--bg-raised)] text-ink-secondary hover:text-ink-primary hover:border-[var(--border-strong)] flex items-center justify-center transition-colors cursor-pointer"
+                >
+                  <X className="w-4 h-4 stroke-[1.5]" />
+                </button>
               </div>
             </div>
 
-            {/* 3. Key Features (3 Bullets) */}
-            <div>
-              <h4 className="text-xs sm:text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <CheckCircle2 className="w-4 h-4 text-cyan-400" />
-                <span>Key Features (Top 3)</span>
-              </h4>
-              <div className="space-y-2.5">
-                {keyFeatures.map((item, idx) => (
-                  <div 
-                    key={idx} 
-                    className="flex items-start gap-3 p-3 rounded-xl bg-zinc-900/50 border border-zinc-800/80 modal-feature-item"
+            {/* Body: Expanded Gallery Mode OR Split Dossier Layout */}
+            {isGalleryExpanded ? (
+              <div className="flex-1 flex flex-col bg-neutral-950 text-white overflow-hidden">
+                <div className="relative flex-1 min-h-[300px] sm:min-h-[420px] flex items-center justify-center p-4 sm:p-8">
+                  <AnimatePresence mode="wait">
+                    <motion.img
+                      key={activeImageIndex}
+                      src={resolveImageUrl(
+                        screenshots[activeImageIndex],
+                        'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop'
+                      )}
+                      alt={`${project.title} screenshot ${activeImageIndex + 1}`}
+                      referrerPolicy="no-referrer"
+                      initial={{ opacity: 0, scale: 0.98 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 0.98 }}
+                      transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                      className="max-w-full max-h-[60vh] object-contain rounded-lg"
+                    />
+                  </AnimatePresence>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsGalleryExpanded(false)}
+                    aria-label="Exit expanded gallery"
+                    className="absolute top-4 right-4 px-3 py-1.5 rounded-lg bg-black/80 hover:bg-black text-white border border-white/20 text-xs font-mono flex items-center gap-1.5 cursor-pointer"
                   >
-                    <span className="w-6 h-6 rounded-full bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 text-xs font-bold font-mono flex items-center justify-center shrink-0 mt-0.5">
-                      {idx + 1}
-                    </span>
-                    <span className="text-sm sm:text-base text-zinc-200 font-medium">
-                      {item}
-                    </span>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* 4. Tech Stack */}
-            <div>
-              <h4 className="text-xs sm:text-sm font-bold text-zinc-400 uppercase tracking-wider mb-3 flex items-center gap-2">
-                <Code2 className="w-4 h-4 text-cyan-400" />
-                <span>Tech Stack</span>
-              </h4>
-              <div className="flex flex-wrap gap-2">
-                {project.tags.map((tag, idx) => (
-                  <span
-                    key={idx}
-                    className="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-mono font-bold bg-blue-950/40 border border-blue-500/30 text-blue-300 shadow-sm"
-                  >
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </div>
-
-            {/* 5. Screenshots (Multiple Images) */}
-            {screenshots.length > 0 && (
-              <div>
-                <div className="flex items-center justify-between mb-3">
-                  <h4 className="text-xs sm:text-sm font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-2">
-                    <ImageIcon className="w-4 h-4 text-cyan-400" />
-                    <span>Screenshots ({screenshots.length} Images)</span>
-                  </h4>
-                  {screenshots.length > 1 && (
-                    <span className="text-xs font-mono text-zinc-400">
-                      Showing {activeImageIndex + 1} of {screenshots.length}
-                    </span>
-                  )}
-                </div>
-
-                {/* Main Screenshot Preview - compact on mobile phones (h-52), spacious on desktop */}
-                <div className="relative rounded-2xl overflow-hidden border border-zinc-800 bg-zinc-950 h-52 sm:h-64 md:h-[380px] lg:h-[440px] group flex items-center justify-center shadow-inner">
-                  <img
-                    src={resolveImageUrl(screenshots[activeImageIndex], 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop')}
-                    alt={`${project.title} Screenshot ${activeImageIndex + 1}`}
-                    referrerPolicy="no-referrer"
-                    className="w-full h-full object-contain bg-black/70 transition-all duration-300"
-                  />
+                    <Minimize2 className="w-3.5 h-3.5 stroke-[1.5]" />
+                    <span>Split view</span>
+                  </button>
 
                   {screenshots.length > 1 && (
                     <>
                       <button
                         type="button"
                         onClick={handlePrevImage}
-                        className="absolute left-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/80 hover:bg-black text-white border border-zinc-700 shadow-xl transition-transform active:scale-95 cursor-pointer z-10"
                         aria-label="Previous screenshot"
+                        className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-black/80 hover:bg-black text-white border border-white/20 flex items-center justify-center cursor-pointer"
                       >
-                        <ChevronLeft className="w-5 h-5" />
+                        <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
                       </button>
                       <button
                         type="button"
                         onClick={handleNextImage}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-2.5 rounded-full bg-black/80 hover:bg-black text-white border border-zinc-700 shadow-xl transition-transform active:scale-95 cursor-pointer z-10"
                         aria-label="Next screenshot"
+                        className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 rounded-lg bg-black/80 hover:bg-black text-white border border-white/20 flex items-center justify-center cursor-pointer"
                       >
-                        <ChevronRight className="w-5 h-5" />
+                        <ChevronRight className="w-4 h-4 stroke-[1.5]" />
                       </button>
                     </>
                   )}
                 </div>
 
-                {/* Thumbnail Selector */}
                 {screenshots.length > 1 && (
-                  <div className="flex items-center gap-2.5 mt-3.5 overflow-x-auto pb-2 scrollbar-thin">
-                    {screenshots.map((imgUrl, idx) => (
-                      <button
-                        key={idx}
-                        type="button"
-                        onClick={() => setActiveImageIndex(idx)}
-                        className={`relative w-20 h-14 sm:w-24 sm:h-16 rounded-xl overflow-hidden border-2 transition-all shrink-0 cursor-pointer bg-zinc-900 ${
-                          activeImageIndex === idx
-                            ? 'border-cyan-400 shadow-md shadow-cyan-500/30 scale-105 ring-2 ring-cyan-400/20'
-                            : 'border-zinc-800 opacity-60 hover:opacity-100 hover:border-zinc-600'
-                        }`}
-                      >
-                        <img
-                          src={resolveImageUrl(imgUrl, 'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop')}
-                          alt={`Thumbnail ${idx + 1}`}
-                          referrerPolicy="no-referrer"
-                          className="w-full h-full object-cover"
-                        />
-                      </button>
-                    ))}
+                  <div className="px-6 py-3.5 border-t border-white/10 flex items-center justify-between gap-4 bg-black/60">
+                    <div className="flex items-center gap-2.5 overflow-x-auto">
+                      {screenshots.map((imgUrl, idx) => (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setActiveImageIndex(idx)}
+                          className={`w-16 h-11 rounded-md overflow-hidden border transition-opacity shrink-0 cursor-pointer ${
+                            activeImageIndex === idx
+                              ? 'border-white opacity-100'
+                              : 'border-white/20 opacity-50 hover:opacity-85'
+                          }`}
+                        >
+                          <img
+                            src={resolveImageUrl(
+                              imgUrl,
+                              'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop'
+                            )}
+                            alt={`Thumbnail ${idx + 1}`}
+                            referrerPolicy="no-referrer"
+                            className="w-full h-full object-cover"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                    <span className="font-mono text-xs text-white/70 tabular-nums shrink-0">
+                      {String(activeImageIndex + 1).padStart(2, '0')} /{' '}
+                      {String(screenshots.length).padStart(2, '0')}
+                    </span>
                   </div>
                 )}
               </div>
+            ) : (
+              <div className="overflow-y-auto flex-1">
+                <div className="grid grid-cols-1 lg:grid-cols-12 min-h-full">
+                  {/* Left Pane: Interactive Screenshot Stage + Spec Sheet */}
+                  <div className="lg:col-span-5 p-5 sm:p-7 bg-[var(--bg-canvas)]/60 border-b lg:border-b-0 lg:border-r border-hairline flex flex-col justify-between gap-6">
+                    <div className="space-y-4">
+                      {/* Main Visual Stage */}
+                      <div className="group/stage relative rounded-xl overflow-hidden border border-hairline bg-neutral-950 aspect-[16/10] flex items-center justify-center">
+                        <AnimatePresence mode="wait">
+                          <motion.img
+                            key={activeImageIndex}
+                            src={resolveImageUrl(
+                              screenshots[activeImageIndex] || project.image,
+                              'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop'
+                            )}
+                            alt={`${project.title} preview ${activeImageIndex + 1}`}
+                            referrerPolicy="no-referrer"
+                            initial={{ opacity: 0 }}
+                            animate={{ opacity: 1 }}
+                            exit={{ opacity: 0 }}
+                            transition={{ duration: 0.2, ease: EASE_OUT_EXPO }}
+                            className="w-full h-full object-cover"
+                          />
+                        </AnimatePresence>
+
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent pointer-events-none" />
+
+                        {/* Bottom Bar Inside Stage */}
+                        <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2">
+                          <span className="font-mono text-[11px] text-white/85 tabular-nums">
+                            {String(activeImageIndex + 1).padStart(2, '0')} /{' '}
+                            {String(screenshots.length).padStart(2, '0')}
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => setIsGalleryExpanded(true)}
+                            aria-label="Expand screenshots"
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md bg-black/75 hover:bg-black text-white border border-white/20 text-[11px] font-mono transition-colors cursor-pointer"
+                          >
+                            <Maximize2 className="w-3 h-3 stroke-[1.5]" />
+                            <span>Expand</span>
+                          </button>
+                        </div>
+
+                        {screenshots.length > 1 && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={handlePrevImage}
+                              aria-label="Previous screenshot"
+                              className="absolute left-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/75 hover:bg-black text-white border border-white/20 flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover/stage:opacity-100 transition-opacity cursor-pointer"
+                            >
+                              <ChevronLeft className="w-4 h-4 stroke-[1.5]" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={handleNextImage}
+                              aria-label="Next screenshot"
+                              className="absolute right-2.5 top-1/2 -translate-y-1/2 w-8 h-8 rounded-lg bg-black/75 hover:bg-black text-white border border-white/20 flex items-center justify-center opacity-100 lg:opacity-0 lg:group-hover/stage:opacity-100 transition-opacity cursor-pointer"
+                            >
+                              <ChevronRight className="w-4 h-4 stroke-[1.5]" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+
+                      {/* Thumbnails Strip */}
+                      {screenshots.length > 1 && (
+                        <div className="grid grid-cols-3 gap-2.5">
+                          {screenshots.map((imgUrl, idx) => (
+                            <button
+                              key={idx}
+                              type="button"
+                              onClick={() => setActiveImageIndex(idx)}
+                              className={`relative aspect-[16/10] rounded-lg overflow-hidden border transition-all cursor-pointer bg-[var(--bg-raised)] ${
+                                activeImageIndex === idx
+                                  ? 'border-neutral-900 dark:border-white opacity-100 ring-1 ring-neutral-900/20 dark:ring-white/25'
+                                  : 'border-hairline opacity-60 hover:opacity-100'
+                              }`}
+                            >
+                              <img
+                                src={resolveImageUrl(
+                                  imgUrl,
+                                  'https://images.unsplash.com/photo-1555066931-4365d14bab8c?q=80&w=800&auto=format&fit=crop'
+                                )}
+                                alt={`Thumbnail ${idx + 1}`}
+                                referrerPolicy="no-referrer"
+                                className="w-full h-full object-cover"
+                              />
+                            </button>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Spec Sheet: Role & Tech Stack */}
+                      <div className="rounded-xl border border-hairline bg-[var(--bg-surface)] p-4 space-y-3.5">
+                        {project.role && (
+                          <div className="pb-3 border-b border-hairline">
+                            <span className="font-mono text-[11px] text-ink-muted flex items-center gap-1.5 mb-1">
+                              <Briefcase className="w-3.5 h-3.5 stroke-[1.5]" />
+                              <span>Role &amp; ownership</span>
+                            </span>
+                            <p className="text-sm font-medium text-ink-primary">
+                              {project.role}
+                            </p>
+                          </div>
+                        )}
+
+                        <div>
+                          <span className="font-mono text-[11px] text-ink-muted flex items-center gap-1.5 mb-1.5">
+                            <Code2 className="w-3.5 h-3.5 stroke-[1.5]" />
+                            <span>Stack</span>
+                          </span>
+                          <p className="text-xs font-mono text-ink-primary leading-relaxed">
+                            {project.tags.join(' · ')}
+                          </p>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Desktop/Mobile Primary Links */}
+                    <div className="flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center gap-2.5 pt-2">
+                      <a
+                        href={project.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bg-neutral-900 text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-950 dark:hover:bg-neutral-200 w-full flex-1 flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium cursor-pointer active:scale-[0.98] transition-colors whitespace-nowrap"
+                      >
+                        <span>Live demo</span>
+                        <ExternalLink className="w-4 h-4 stroke-[1.5]" />
+                      </a>
+                      <a
+                        href={project.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-secondary w-full sm:w-auto lg:w-full xl:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-medium cursor-pointer whitespace-nowrap"
+                      >
+                        <Github className="w-4 h-4 stroke-[1.5]" />
+                        <span>Source code</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  {/* Right Pane: Editorial Case Study Dossier */}
+                  <div className="lg:col-span-7 p-5 sm:p-7 flex flex-col">
+                    <div className="pb-5 border-b border-hairline">
+                      <h2 className="text-2xl sm:text-3xl font-semibold text-ink-primary tracking-tight leading-tight">
+                        {project.title}
+                      </h2>
+                      <p className="mt-2.5 text-sm sm:text-base text-ink-secondary leading-relaxed">
+                        {project.description}
+                      </p>
+                    </div>
+
+                    {/* Case Study Switcher Tabs */}
+                    <div className="pt-4 pb-5">
+                      <div
+                        role="tablist"
+                        aria-label="Project case study views"
+                        className="inline-flex items-center gap-1 p-1 rounded-lg bg-[var(--bg-raised)] border border-hairline"
+                      >
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={activeTab === 'brief'}
+                          onClick={() => setActiveTab('brief')}
+                          className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                            activeTab === 'brief'
+                              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-xs'
+                              : 'text-ink-secondary hover:text-ink-primary'
+                          }`}
+                        >
+                          Problem &amp; key features
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={activeTab === 'story'}
+                          onClick={() => setActiveTab('story')}
+                          className={`px-3.5 py-1.5 rounded-md text-xs font-medium transition-colors duration-150 whitespace-nowrap cursor-pointer ${
+                            activeTab === 'story'
+                              ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-950 shadow-xs'
+                              : 'text-ink-secondary hover:text-ink-primary'
+                          }`}
+                        >
+                          Full project overview
+                        </button>
+                      </div>
+                    </div>
+
+                    {/* Tab Content */}
+                    <AnimatePresence mode="wait">
+                      {activeTab === 'brief' ? (
+                        <motion.div
+                          key="brief"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          {/* Problem Statement */}
+                          <div className="rounded-xl p-5 surface-raised">
+                            <div className="flex items-center gap-2 mb-2 text-ink-primary font-medium text-xs font-mono">
+                              <AlertCircle className="w-4 h-4 stroke-[1.5] text-ink-primary shrink-0" />
+                              <span>Problem statement</span>
+                            </div>
+                            <p className="text-ink-secondary text-sm sm:text-base leading-relaxed">
+                              {problemStatement}
+                            </p>
+                          </div>
+
+                          {/* Key Features */}
+                          <div>
+                            <h4 className="text-xs font-mono text-ink-muted mb-3 flex items-center gap-2">
+                              <CheckCircle2 className="w-4 h-4 stroke-[1.5]" />
+                              <span>Key features &amp; execution</span>
+                            </h4>
+                            <ul className="divide-y divide-[var(--border-hairline)] border-t border-b border-hairline">
+                              {keyFeatures.map((item, idx) => (
+                                <li
+                                  key={idx}
+                                  className="py-3.5 flex items-start gap-3.5 text-sm sm:text-base text-ink-primary"
+                                >
+                                  <span className="text-xs font-mono text-ink-muted tabular-nums mt-1 shrink-0">
+                                    {String(idx + 1).padStart(2, '0')}
+                                  </span>
+                                  <span className="leading-relaxed">{item}</span>
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+                        </motion.div>
+                      ) : (
+                        <motion.div
+                          key="story"
+                          initial={{ opacity: 0, y: 6 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -6 }}
+                          transition={{ duration: 0.18, ease: EASE_OUT_EXPO }}
+                          className="space-y-6"
+                        >
+                          <div className="space-y-3.5">
+                            {project.longDescription.split('\n\n').map((paragraph, idx) => (
+                              <p
+                                key={idx}
+                                className="text-ink-secondary leading-relaxed text-sm sm:text-base"
+                              >
+                                {paragraph}
+                              </p>
+                            ))}
+                          </div>
+
+                          {project.highlights && project.highlights.length > 0 && (
+                            <div className="pt-4 border-t border-hairline">
+                              <h4 className="text-xs font-mono text-ink-muted mb-3">
+                                Highlights
+                              </h4>
+                              <ul className="space-y-2">
+                                {project.highlights.map((item, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="flex items-start gap-2.5 text-sm text-ink-primary"
+                                  >
+                                    <span className="font-mono text-xs text-ink-muted mt-0.5 shrink-0">
+                                      —
+                                    </span>
+                                    <span>{item}</span>
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+                  </div>
+                </div>
+              </div>
             )}
-
-            {/* 6. Action Links */}
-            <div className="flex flex-col sm:flex-row items-center gap-3.5 pt-4 border-t border-zinc-800">
-              <a
-                href={project.liveUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:flex-1 flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-black bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-[0_0_20px_rgba(56,189,248,0.25)] hover:shadow-[0_0_30px_rgba(56,189,248,0.45)] transition-all cursor-pointer active:scale-95"
-              >
-                <span>Live Preview</span>
-                <ExternalLink className="w-4 h-4 text-black" />
-              </a>
-
-              <a
-                href={project.githubUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl text-sm sm:text-base font-bold text-zinc-200 bg-zinc-900 border border-zinc-800 hover:text-white hover:border-zinc-700 transition-colors cursor-pointer modal-github-btn"
-              >
-                <Github className="w-4 h-4" />
-                <span>Source Code</span>
-              </a>
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 };

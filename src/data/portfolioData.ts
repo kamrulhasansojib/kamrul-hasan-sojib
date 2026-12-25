@@ -458,19 +458,25 @@ export const experienceItems: ExperienceItem[] = [
   },
   {
     id: "exp-2",
-    role: " Independent Full-Stack Developer",
+    role: "Independent Full-Stack Developer",
     company: "Self-Directed",
     period: "Sep 2024 - Present",
     type: "Project",
     description:
-      " Independently designing, building, and deploying full-stack web applications end-to-end, from system architecture and database design to backend APIs, frontend UI, and production deployment. Every project is self-initiated and self-managed, and this self-driven journey has been my primary way of learning industry-relevant tools and practices outside the classroom.",
+      "Independently designing, building, and deploying full-stack web applications end-to-end, from system architecture and database design to backend APIs, frontend UI, and production deployment. Every project is self-initiated and self-managed, serving as my primary way of applying industry-standard tooling outside coursework.",
     achievements: [
-      "Built and shipped multiple full-stack projects (e-waste platform, AI code debugger, secure auth microservice)",
-      "Handled full development lifecycle solo",
-      "Continuously exploring modern web tech through hands-on building",
+      "Built and shipped multiple full-stack projects (e-waste platform, AI code debugger, auth microservice)",
+      "Handled the full development lifecycle solo",
+      "Continuously exploring modern web engineering through hands-on builds",
     ],
     skillsUsed: [
-      "React, Node.js, Express, PHP, MongoDB, TypeScript, REST APIs",
+      "React",
+      "Node.js",
+      "Express",
+      "PHP",
+      "MongoDB",
+      "TypeScript",
+      "REST APIs",
     ],
   },
 ];
@@ -490,7 +496,7 @@ export const sampleCertifications: Certification[] = [
     skills: ["Leadership", "Community Service", "Event Organization"],
     verified: true,
     description:
-      "Received a Volunteer Appreciation Certificate from the ULAB Computer Programming Club (UCPC) for contributing to the successful organization and execution of programming events during the Summer 2026 semester. Supported event activities, collaborated with the club team, and gained valuable experience in teamwork, event management, communication, and community engagement.",
+      "Received a Volunteer Appreciation Certificate from the ULAB Computer Programming Club (UCPC) for contributing to the organization and execution of programming events during the Summer 2026 semester. Supported event activities, collaborated with the club team, and built experience in teamwork, event management, communication, and community engagement.",
   },
   {
     id: "cert-delta-fullstack",
@@ -506,7 +512,7 @@ export const sampleCertifications: Certification[] = [
     skills: ["React", "Node.js", "MongoDB", "JavaScript", "HTML5/CSS3"],
     verified: true,
     description:
-      "Completed an intensive full stack web development program covering the complete MERN stack — MongoDB, Express.js, React, and Node.js. The course involved building real-world projects from scratch, covering RESTful API design, database modeling, authentication systems, state management, and deploying production-ready full stack applications",
+      "Completed an intensive full-stack web development program covering the MERN stack (MongoDB, Express.js, React, Node.js). Built real-world projects from scratch covering RESTful API design, database modeling, authentication systems, state management, and production deployment.",
   },
   {
     id: "cert-math-olympiad",
@@ -522,7 +528,7 @@ export const sampleCertifications: Certification[] = [
     skills: ["Mathematical Problem Solving", "Analytical Thinking"],
     verified: true,
     description:
-      "Participated in Math Olympiad 2023, an inter-departmental mathematics competition organized by the School of Science and Engineering (SSE) at ULAB. The event tested analytical thinking, logical reasoning, and problem-solving skills under time pressure, involving a range of advanced mathematical topics including algebra, number theory, and combinatorics.",
+      "Participated in Math Olympiad 2023, an inter-departmental mathematics competition organized by the School of Science and Engineering (SSE) at ULAB. Tested analytical thinking, logical reasoning, and problem-solving under time pressure across algebra, number theory, and combinatorics.",
   },
   {
     id: "cert-cyber-security",
@@ -543,21 +549,21 @@ export const sampleCertifications: Certification[] = [
     ],
     verified: true,
     description:
-      "Completed a foundational course on cybersecurity covering key concepts such as network security, common threat vectors, malware types, and defense mechanisms. Gained practical understanding of how organizations protect digital assets, along with best practices for identifying vulnerabilities, securing systems, and responding to security incidents in real-world environments.",
+      "Completed a foundational cybersecurity course covering network security, common threat vectors, malware types, and defense mechanisms. Gained practical understanding of vulnerability identification, system hardening, and incident response.",
   },
 ];
 
 export const highlightsData: HighlightItem[] = [
   {
     id: "highlight-programming-event-volunteer",
-    title: "Programming Event Volunteer & Award Ceremony 🎖️",
+    title: "Programming Event Volunteer & Award Ceremony",
     category: "Special Moment",
     date: "September 2026",
     location: "ULAB, Dhaka, Bangladesh",
     shortDescription:
-      "Volunteered in programming events organized by the ULAB Computer Programming Club (UCPC) and participated in the volunteer appreciation ceremony.",
+      "Volunteered in programming events organized by the ULAB Computer Programming Club (UCPC) and attended the volunteer appreciation ceremony.",
     fullDescription:
-      "Served as a volunteer for programming events organized by the ULAB Computer Programming Club (UCPC), contributing to the successful execution and coordination of programming activities. The experience involved working closely with the organizing team, supporting participants, assisting with event management, and helping ensure a smooth and engaging event experience. The journey was further recognized through a volunteer appreciation and award ceremony, making it a valuable experience in teamwork, communication, leadership, and event coordination.",
+      "Served as a volunteer for programming events organized by the ULAB Computer Programming Club (UCPC), contributing to event execution and coordination. Worked closely with the organizing team, supported participants, assisted with logistics, and was recognized during the volunteer appreciation ceremony.",
     image:
       "https://res.cloudinary.com/diaqtzh6q/image/upload/v1786318271/programming-event_price_ceremony.jpg",
     tags: [
@@ -569,7 +575,7 @@ export const highlightsData: HighlightItem[] = [
     ],
     keyTakeaways: [
       "Volunteered in UCPC programming events",
-      "Contributed to event coordination and smooth execution",
+      "Contributed to event coordination and execution",
       "Worked collaboratively with the organizing team",
       "Received appreciation for volunteer contributions",
       "Developed teamwork, communication, and leadership skills",
@@ -582,9 +588,9 @@ export const highlightsData: HighlightItem[] = [
     date: "October 2024",
     location: "ULAB, Dhaka, Bangladesh",
     shortDescription:
-      "Successfully presented and submitted our final project for the Digital Image Processing (DIP) course.",
+      "Presented and submitted our team's final project for the Digital Image Processing (DIP) course.",
     fullDescription:
-      "Successfully completed and presented our final project for the Digital Image Processing (DIP) course. Our team worked together to design and implement a complete digital image processing pipeline, applying various image processing techniques learned throughout the course. The project was presented as part of the final project evaluation and successfully submitted on the presentation day.",
+      "Completed and presented our final project for the Digital Image Processing (DIP) course. Our team designed and implemented a digital image processing pipeline applying techniques covered throughout the semester, culminating in a live evaluation and submission.",
     image:
       "https://res.cloudinary.com/diaqtzh6q/image/upload/v1786317018/dp2.jpg",
     tags: [
@@ -594,56 +600,56 @@ export const highlightsData: HighlightItem[] = [
       "Academic Project",
     ],
     keyTakeaways: [
-      "Successfully completed and submitted the final DIP course project",
-      "Presented the project and explained the implemented image processing techniques",
-      "Gained practical experience in applying Digital Image Processing concepts",
-      "Strengthened teamwork, presentation, and project development skills",
+      "Completed and submitted the final DIP course project",
+      "Presented and explained the image processing pipeline",
+      "Applied Digital Image Processing concepts in practice",
+      "Strengthened teamwork and technical presentation skills",
     ],
   },
   {
     id: "highlight-competitive-programming-contest-2026",
-    title: "Competitive Programming Contest 2026 🏆",
+    title: "Competitive Programming Contest 2026",
     category: "Special Moment",
     date: "September 2026",
     location: "ULAB, Dhaka, Bangladesh",
     shortDescription:
-      "Participated in and contributed to the successful organization of the Competitive Programming Contest 2026, arranged by the ULAB Computer Programming Club (UCPC).",
+      "Participated in and helped organize the Competitive Programming Contest 2026 arranged by UCPC.",
     fullDescription:
-      "Participated in and contributed to the successful execution of the Competitive Programming Contest 2026 organized by the ULAB Computer Programming Club (UCPC). The event brought together programming enthusiasts and students to compete in a challenging competitive programming environment. Being part of this event provided valuable experience in programming, problem-solving, teamwork, event coordination, and engaging with the competitive programming community at ULAB.",
+      "Participated in and contributed to the execution of the Competitive Programming Contest 2026 organized by the ULAB Computer Programming Club (UCPC). The event brought together students for algorithmic problem solving under contest conditions.",
     image:
       "https://res.cloudinary.com/diaqtzh6q/image/upload/v1786317871/competative-programming-contest_26.png",
     tags: ["Competitive Programming", "UCPC", "Programming Contest", "ULAB"],
     keyTakeaways: [
       "Participated in the Competitive Programming Contest 2026",
-      "Contributed to the successful execution of the programming event",
-      "Gained experience in teamwork and event coordination",
+      "Contributed to event execution and logistics",
+      "Gained experience in teamwork and coordination",
       "Engaged with the competitive programming community at ULAB",
     ],
   },
   {
     id: "highlight-ssc-19-iftar-reunion",
-    title: "SSC 2019 Batch Iftar Party & Reunion 🌙",
+    title: "SSC 2019 Batch Iftar Gathering & Reunion",
     category: "Special Moment",
     date: "2023",
     location: "Jamalpur Zilla School, Jamalpur, Bangladesh",
     shortDescription:
-      "A memorable Iftar gathering and reunion with my SSC 2019 batchmates at Jamalpur Zilla School.",
+      "An Iftar gathering and reunion with SSC 2019 batchmates at Jamalpur Zilla School.",
     fullDescription:
-      "A memorable Iftar Party and Reunion with my SSC 2019 batchmates at Jamalpur Zilla School. It was a wonderful opportunity to reconnect with old friends, share memories, and spend quality time together after years of completing our school life. The gathering brought together many classmates and created a joyful environment filled with friendship, conversations, and unforgettable moments. It was a special occasion to celebrate our long-lasting bond and revisit the memories of our school days.",
+      "An Iftar gathering and reunion with SSC 2019 batchmates at Jamalpur Zilla School. Reconnected with former classmates, caught up on everyone's academic and career paths, and revisited memories from school days.",
     image:
       "https://res.cloudinary.com/diaqtzh6q/image/upload/v1786318720/FB_IMG_1786318512442.jpg.jpg",
     tags: [
       "SSC 2019",
       "Jamalpur Zilla School",
-      "Iftar Party",
+      "Iftar Gathering",
       "Reunion",
-      "School Memories",
+      "Alumni",
     ],
     keyTakeaways: [
       "Reconnected with SSC 2019 batchmates",
-      "Celebrated a memorable Iftar gathering together",
-      "Shared old school memories and experiences",
-      "Strengthened friendships and batchmate connections",
+      "Celebrated a shared Iftar gathering",
+      "Shared school memories and current milestones",
+      "Strengthened long-term batchmate connections",
     ],
   },
 ];

@@ -68,7 +68,7 @@ export const Home: React.FC<HomeProps> = ({
         backgroundPattern={backgroundPattern}
         accentGradient={accentGradient}
         badges={badges}
-        portraitImage={profile.avatarUrl}
+        portraitImage="/assets/aistudio/photo_2026-12-17_23-05-51_200a4943.jpg"
         onOpenContact={onOpenContact}
         onBadgeClick={onBadgeClick}
       />

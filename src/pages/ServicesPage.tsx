@@ -23,21 +23,23 @@ export const ServicesPage: React.FC<ServicesPageProps> = ({ onOpenContact }) => 
   };
 
   return (
-    <div className="pt-16 sm:pt-20 min-h-screen bg-black text-white">
-      {/* Top Header Navigation */}
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-3 pb-1">
-        <div className="flex items-center justify-between border-b border-zinc-800/60 pb-3">
+    <div className="pt-24 pb-8 min-h-screen surface-canvas">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8 pb-6">
+        <div className="flex items-center justify-between border-b border-hairline pb-4">
           <Link
             to="/"
-            className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-zinc-400 hover:text-cyan-400 transition-colors group"
+            className="inline-flex items-center gap-2 text-sm font-medium text-ink-secondary hover:text-ink-primary transition-colors duration-150"
           >
-            <ArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform" />
-            <span>Back to Portfolio Overview</span>
+            <ArrowLeft className="w-4 h-4 stroke-[1.5]" />
+            <span>Back to Home</span>
           </Link>
+
+          <div className="hidden sm:block text-xs font-mono text-ink-muted">
+            <span>Portfolio</span> / <span className="text-ink-primary font-medium">Services</span>
+          </div>
         </div>
       </div>
 
-      {/* Full Services Component */}
       <ServicesFull onOpenContact={handleOpenContact} />
     </div>
   );

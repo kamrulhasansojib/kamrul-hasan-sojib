@@ -1,418 +1,432 @@
-import React from 'react';
-import { motion } from 'motion/react';
-import { 
-  Code2, 
-  Server, 
-  Database, 
-  ArrowRight, 
-  Download, 
-  Github, 
-  Linkedin, 
+import React, { useState } from 'react';
+import { motion, useMotionValue, useSpring, useTransform } from 'motion/react';
+import {
+  ArrowRight,
+  Download,
+  Github,
+  Linkedin,
   Facebook,
-  Mail, 
-  MapPin, 
-  Sparkles,
-  CheckCircle2,
-  Terminal
+  Mail,
+  MapPin
 } from 'lucide-react';
-import { ProfileData, ImageCropStyle, BackgroundPattern, AccentGradient, TechBadge } from '../types';
+import {
+  ProfileData,
+  ImageCropStyle,
+  BackgroundPattern,
+  AccentGradient,
+  TechBadge
+} from '../types';
+import { defaultTechBadges } from '../data/portfolioData';
 import { resolveImageUrl } from '../utils/imageUtils';
+import { AnimatedCounter, EASE_OUT_EXPO, Reveal } from './MotionPrimitives';
 
 interface HeroSectionProps {
   profile: ProfileData;
-  cropStyle: ImageCropStyle;
-  backgroundPattern: BackgroundPattern;
-  accentGradient: AccentGradient;
-  badges: TechBadge[];
+  cropStyle?: ImageCropStyle;
+  backgroundPattern?: BackgroundPattern;
+  accentGradient?: AccentGradient;
+  badges?: TechBadge[];
   portraitImage?: string;
   onOpenContact: () => void;
   onBadgeClick?: (badgeName: string) => void;
 }
 
+const containerVariants = {
+  hidden: {},
+  visible: {
+    transition: {
+      staggerChildren: 0.065,
+      delayChildren: 0.04
+    }
+  }
+};
+
+const itemVariants = {
+  hidden: { opacity: 0, y: 14 },
+  visible: {
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.5, ease: EASE_OUT_EXPO }
+  }
+};
+
+const BLOB_SHAPES = [
+  '58% 42% 46% 54% / 48% 44% 56% 52%',
+  '46% 54% 58% 42% / 54% 48% 52% 46%',
+  '52% 48% 42% 58% / 44% 56% 48% 52%',
+  '58% 42% 46% 54% / 48% 44% 56% 52%'
+];
+
+interface OrbitSlot {
+  ring: 'outer' | 'middle' | 'inner';
+  initialDeg: number;
+  duration: number;
+  glowColor: string;
+}
+
+const ORBIT_DURATION = 38;
+
+const ORBIT_SLOTS: OrbitSlot[] = [
+  { ring: 'outer', initialDeg: 0, duration: ORBIT_DURATION, glowColor: 'rgba(34, 197, 94, 0.38)' },     // Top (MongoDB)
+  { ring: 'middle', initialDeg: 60, duration: ORBIT_DURATION, glowColor: 'rgba(59, 130, 246, 0.38)' },   // Top-Right (C++)
+  { ring: 'inner', initialDeg: 120, duration: ORBIT_DURATION, glowColor: 'rgba(34, 211, 238, 0.38)' },   // Bottom-Right (React)
+  { ring: 'outer', initialDeg: 180, duration: ORBIT_DURATION, glowColor: 'rgba(234, 179, 8, 0.38)' },    // Bottom (Python)
+  { ring: 'middle', initialDeg: 240, duration: ORBIT_DURATION, glowColor: 'rgba(16, 185, 129, 0.38)' },  // Bottom-Left (Node.js)
+  { ring: 'inner', initialDeg: 300, duration: ORBIT_DURATION, glowColor: 'rgba(56, 189, 248, 0.38)' }    // Top-Left (Docker)
+];
+
+const BADGE_ORDER = ['mongodb', 'cplusplus', 'react', 'python', 'nodejs', 'docker'];
+
 export const HeroSection: React.FC<HeroSectionProps> = ({
   profile,
-  cropStyle,
-  backgroundPattern,
-  accentGradient,
-  badges,
-  portraitImage,
+  badges = defaultTechBadges,
+  portraitImage = '/assets/aistudio/photo_2026-12-17_23-05-51_200a4943.jpg',
   onOpenContact,
   onBadgeClick
 }) => {
-  const sectionRef = React.useRef<HTMLElement>(null);
-  const [isIntersecting, setIsIntersecting] = React.useState(true);
-  const [isTabVisible, setIsTabVisible] = React.useState(typeof document !== 'undefined' ? !document.hidden : true);
-  const [prefersReducedMotion, setPrefersReducedMotion] = React.useState(false);
+  const [hoveredBadge, setHoveredBadge] = useState<string | null>(null);
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothX = useSpring(mouseX, { stiffness: 180, damping: 24 });
+  const smoothY = useSpring(mouseY, { stiffness: 180, damping: 24 });
+  const parallaxX = useTransform(smoothX, [-0.5, 0.5], [-6, 6]);
+  const parallaxY = useTransform(smoothY, [-0.5, 0.5], [-6, 6]);
 
-  React.useEffect(() => {
-    // Check prefers-reduced-motion
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-      setPrefersReducedMotion(motionQuery.matches);
-      const handleMotionChange = (e: MediaQueryListEvent) => setPrefersReducedMotion(e.matches);
-      motionQuery.addEventListener('change', handleMotionChange);
-
-      // IntersectionObserver for Hero Section
-      const observer = new IntersectionObserver(
-        ([entry]) => {
-          setIsIntersecting(entry.isIntersecting);
-        },
-        { threshold: 0.05 }
-      );
-
-      if (sectionRef.current) {
-        observer.observe(sectionRef.current);
-      }
-
-      // VisibilityChange listener for browser tab
-      const handleVisibilityChange = () => {
-        setIsTabVisible(!document.hidden);
-      };
-      document.addEventListener('visibilitychange', handleVisibilityChange);
-
-      return () => {
-        motionQuery.removeEventListener('change', handleMotionChange);
-        observer.disconnect();
-        document.removeEventListener('visibilitychange', handleVisibilityChange);
-      };
-    }
-  }, []);
-
-  const isPaused = !isIntersecting || !isTabVisible || prefersReducedMotion;
-
-  // Crop shape styling class mapping
-  const getCropShapeClass = (shape: ImageCropStyle) => {
-    switch (shape) {
-      case 'circular':
-        return 'rounded-full';
-      case 'soft-blob':
-        return 'blob-shape-organic';
-      case 'smooth-blob':
-        return 'blob-shape-smooth';
-      default:
-        return 'blob-shape-organic';
-    }
+  const handleStageMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    mouseX.set((e.clientX - rect.left) / rect.width - 0.5);
+    mouseY.set((e.clientY - rect.top) / rect.height - 0.5);
   };
 
-  // Border ring gradient mapping
-  const getBorderGradientClass = (accent: AccentGradient) => {
-    switch (accent) {
-      case 'blue-cyan':
-        return 'from-blue-500 via-cyan-400 to-indigo-500';
-      case 'purple-pink':
-        return 'from-purple-500 via-pink-500 to-indigo-500';
-      case 'emerald-teal':
-        return 'from-emerald-400 via-teal-400 to-cyan-500';
-      case 'amber-orange':
-        return 'from-amber-400 via-orange-500 to-red-500';
-      default:
-        return 'from-blue-500 via-cyan-400 to-indigo-500';
-    }
+  const handleStageMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
   };
 
-  // Glow color mapping
-  const getGlowBgClass = (accent: AccentGradient) => {
-    switch (accent) {
-      case 'blue-cyan':
-        return 'from-blue-600/35 via-cyan-500/25 to-blue-700/20';
-      case 'purple-pink':
-        return 'from-purple-600/35 via-pink-500/25 to-indigo-700/20';
-      case 'emerald-teal':
-        return 'from-emerald-600/35 via-teal-500/25 to-cyan-700/20';
-      case 'amber-orange':
-        return 'from-amber-600/35 via-orange-500/25 to-amber-700/20';
-      default:
-        return 'from-blue-600/35 via-cyan-500/25 to-blue-700/20';
+  const sourceBadges = badges && badges.length > 0 ? badges : defaultTechBadges;
+  const orderedBadges = BADGE_ORDER.map((id, idx) => {
+    const found = sourceBadges.find((b) => b.id === id) || sourceBadges[idx % sourceBadges.length];
+    return found;
+  });
+
+  const getRingSizeClass = (ring: OrbitSlot['ring']) => {
+    switch (ring) {
+      case 'outer':
+        return 'w-[308px] h-[308px] sm:w-[468px] sm:h-[468px] lg:w-[492px] lg:h-[492px]';
+      case 'middle':
+        return 'w-[270px] h-[270px] sm:w-[410px] sm:h-[410px] lg:w-[430px] lg:h-[430px]';
+      case 'inner':
+        return 'w-[232px] h-[232px] sm:w-[352px] sm:h-[352px] lg:w-[368px] lg:h-[368px]';
     }
   };
-
-  // Icon component lookup for floating badges
-  const renderBadgeIcon = (iconName: string, color: string) => {
-    switch (iconName) {
-      case 'Code2':
-        return <Code2 className={`w-4 h-4 ${color}`} />;
-      case 'Server':
-        return <Server className={`w-4 h-4 ${color}`} />;
-      case 'Database':
-        return <Database className={`w-4 h-4 ${color}`} />;
-      default:
-        return <Terminal className={`w-4 h-4 ${color}`} />;
-    }
-  };
-
-  const cropClass = getCropShapeClass(cropStyle);
-  const borderGradient = getBorderGradientClass(accentGradient);
-  const glowBg = getGlowBgClass(accentGradient);
 
   return (
-    <section 
-      ref={sectionRef}
-      className="relative min-h-[85vh] bg-black text-white flex items-center pt-28 sm:pt-32 lg:pt-24 lg:pb-20 pb-12 overflow-hidden border-b border-zinc-900/80 w-full max-w-full"
-    >
-      
-      {/* Background ambient lighting accents with subtle blur */}
-      <div className="absolute top-1/4 -left-32 w-96 h-96 bg-blue-600/10 rounded-full blur-[80px] pointer-events-none" />
-      <div className="absolute bottom-10 right-10 w-80 h-80 bg-cyan-500/10 rounded-full blur-[70px] pointer-events-none" />
+    <section className="relative surface-canvas border-b border-hairline pt-28 pb-16 sm:pt-32 sm:pb-20 lg:pt-32 lg:pb-24 overflow-hidden">
+      {/* Subtle Architectural Dot-Grid Texture */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-45"
+        style={{
+          backgroundImage: 'radial-gradient(var(--border-strong) 1px, transparent 1px)',
+          backgroundSize: '24px 24px',
+          maskImage: 'radial-gradient(ellipse 75% 65% at 50% 30%, #000 35%, transparent 100%)',
+          WebkitMaskImage: 'radial-gradient(ellipse 75% 65% at 50% 30%, #000 35%, transparent 100%)'
+        }}
+      />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
-        
-        {/* SPLIT HERO CONTAINER: 
-            Desktop: 60% text left / 40% image right
-            Mobile: image top, text bottom */}
-        <div className="flex flex-col lg:flex-row items-center justify-between gap-8 sm:gap-10 lg:gap-16">
-          
-          {/* ==========================================
-              IMAGE SIDE (40% desktop, Mobile: Top)
-              ========================================== */}
-          <div className="w-full lg:w-[40%] flex justify-center items-center lg:items-start relative order-first lg:order-last lg:self-start lg:pt-[106px] pt-4 sm:pt-6 lg:pt-[106px] pb-6 sm:pb-8 lg:pb-0">
-            
-            <div className="relative w-full max-w-lg sm:max-w-xl flex justify-center items-center my-auto lg:my-0">
-              
-              {/* HERO IMAGE CONTAINER WITH ROTATING CONIC BORDER RING & HOVER SCALE */}
-              <div className={`relative group cursor-pointer transition-all duration-500 flex justify-center items-center ${cropClass}`}>
-                
-                {/* Rotating Conic Gradient Border Ring */}
-                <div className={`absolute -inset-[3px] overflow-hidden p-[3px] pointer-events-none ${cropClass}`}>
-                  <div 
-                    style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                    className={`absolute -inset-[100%] bg-conic-gradient bg-[conic-gradient(from_0deg,#3b82f6,#06b6d4,#6366f1,#3b82f6)] animate-conic-spin opacity-85 group-hover:opacity-100 transition-opacity duration-300 ${cropClass}`}
-                  />
-                </div>
+      <div className="relative max-w-6xl mx-auto px-6 sm:px-8">
+        {/* Asymmetric Split: Copy left (6 cols) / Orbiting Blob Portrait right (6 cols) */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-8 items-center">
+          {/* Text Block */}
+          <motion.div
+            variants={containerVariants}
+            initial="hidden"
+            animate="visible"
+            className="lg:col-span-6 flex flex-col items-start text-left order-last lg:order-first"
+          >
+            <motion.p
+              variants={itemVariants}
+              className="font-mono text-xs text-ink-secondary mb-4 tabular-nums"
+            >
+              {profile.role} · {profile.internshipType || 'Open to freelance'}
+            </motion.p>
 
-                {/* Main Image Wrapper with Organic / Circular Crop & Subtle Floating Loop */}
-                <div 
-                  style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                  className={`relative w-64 sm:w-80 lg:w-[350px] lg:h-[350px] aspect-square overflow-hidden bg-zinc-950 p-1 transition-transform duration-500 ease-out group-hover:scale-[1.03] animate-float-subtle shadow-xl ${cropClass}`}
-                >
-                  <img
-                    src={resolveImageUrl(profile.avatarUrl, portraitImage)}
-                    alt={profile.name}
-                    referrerPolicy="no-referrer"
-                    className={`w-full h-full object-cover object-top ${cropClass} transition-all duration-500 brightness-[1.02] contrast-[1.05] group-hover:contrast-110`}
-                  />
+            <motion.h1
+              variants={itemVariants}
+              className="text-4xl sm:text-5xl lg:text-[52px] font-semibold text-ink-primary tracking-tight leading-[1.1] mb-4"
+            >
+              {profile.name}
+            </motion.h1>
 
-                  {/* Subtle Inner Highlight Overlay */}
-                  <div className={`absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-cyan-500/10 pointer-events-none ${cropClass}`} />
-                </div>
+            <motion.p
+              variants={itemVariants}
+              className="text-lg sm:text-xl text-ink-primary font-normal leading-snug max-w-xl mb-4"
+            >
+              {profile.tagline.replace(/\.$/, '')}
+            </motion.p>
 
+            <motion.p
+              variants={itemVariants}
+              className="text-base text-ink-secondary leading-relaxed max-w-xl mb-8 font-normal"
+            >
+              {profile.bio}
+            </motion.p>
 
-                {/* Subtle Concentric Orbit Rings Background */}
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[280px] h-[280px] sm:w-[380px] sm:h-[380px] lg:w-[440px] lg:h-[440px] rounded-full border border-cyan-500/20 shadow-[0_0_15px_rgba(6,182,212,0.06)] pointer-events-none z-10" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[320px] h-[320px] sm:w-[430px] sm:h-[430px] lg:w-[500px] lg:h-[500px] rounded-full border border-blue-500/15 pointer-events-none z-10" />
-                <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[360px] h-[360px] sm:w-[480px] sm:h-[480px] lg:w-[560px] lg:h-[560px] rounded-full border border-indigo-500/10 pointer-events-none z-10" />
-
-                {/* Continuous Circular Orbital Ring for Pure Icon Badges (Textless) */}
-                <div
-                  className="hero-orbit-ring absolute top-1/2 left-1/2 w-[290px] h-[290px] sm:w-[390px] sm:h-[390px] lg:w-[470px] lg:h-[470px] rounded-full pointer-events-none z-20 flex items-center justify-center will-change-transform"
-                  style={{ animationPlayState: isPaused ? 'paused' : 'running' }}
-                >
-                  {badges.map((badge, index) => {
-                    const totalBadges = badges.length;
-                    const angleOffset = (index * 360) / totalBadges;
-                    const hasImage = badge.imageUrl || badge.iconName?.startsWith('http') || badge.iconName?.startsWith('/') || badge.iconName?.startsWith('data:');
-
-                    return (
-                      <div
-                        key={badge.id || index}
-                        className="absolute inset-0 flex justify-center items-start pointer-events-none"
-                        style={{ transform: `rotate(${angleOffset}deg)` }}
-                      >
-                        {/* Positioned at top perimeter of orbit circle */}
-                        <div className="-mt-3.5 sm:-mt-5">
-                          <div
-                            style={{ 
-                              animationPlayState: isPaused ? 'paused' : 'running',
-                              transformOrigin: 'center center' 
-                            }}
-                            onClick={() => onBadgeClick?.(badge.name)}
-                            title={badge.name}
-                            className="hero-badge-counter group/badge cursor-pointer pointer-events-auto relative flex items-center justify-center will-change-transform"
-                          >
-                            {/* Sleek round icon badge without text label */}
-                            <div className={`w-9 h-9 sm:w-11 sm:h-11 lg:w-12 lg:h-12 rounded-full bg-zinc-950/90 backdrop-blur-md border border-zinc-700/80 p-1.5 sm:p-2 lg:p-2.5 flex items-center justify-center shadow-lg hover:border-cyan-400 hover:scale-125 transition-all duration-300 ${badge.bgGlow || 'shadow-cyan-500/10'}`}>
-                              {hasImage ? (
-                                <img
-                                  src={badge.imageUrl || badge.iconName}
-                                  alt={badge.name}
-                                  referrerPolicy="no-referrer"
-                                  className="w-4 h-4 sm:w-5 sm:h-5 lg:w-6 lg:h-6 object-contain"
-                                />
-                              ) : (
-                                renderBadgeIcon(badge.iconName, badge.color)
-                              )}
-                            </div>
-
-                            {/* Tooltip on hover showing tech name */}
-                            <div className="absolute -bottom-7 opacity-0 group-hover/badge:opacity-100 transition-opacity duration-200 bg-zinc-900 border border-zinc-700 text-cyan-300 text-[10px] font-mono font-bold px-2 py-0.5 rounded-full whitespace-nowrap shadow-xl pointer-events-none z-30">
-                              {badge.name}
-                            </div>
-                          </div>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-          {/* ==========================================
-              TEXT SIDE (60% desktop, Left-Aligned)
-              ========================================== */}
-          <div className="w-full lg:w-[60%] flex flex-col items-start text-left order-last lg:order-first">
-            
-            {/* Left-Aligned "Open to Freelance (Remote)" Badge */}
-            {profile.availableForInternships && (
-              <div 
-                onClick={onOpenContact}
-                className="group/badge inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-cyan-950/60 text-cyan-300 border border-cyan-500/30 shadow-[0_0_20px_rgba(6,182,212,0.15)] mb-6 hover:border-cyan-400 hover:bg-cyan-900/50 transition-all duration-300 cursor-pointer"
-              >
-                {/* Live Indicator Pulse Dot */}
-                <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-cyan-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-cyan-400"></span>
-                </span>
-                <span className="tracking-wide">{profile.internshipType || "Open to Freelance (Remote)"}</span>
-                <span className="text-cyan-400/60 group-hover/badge:translate-x-0.5 transition-transform">→</span>
-              </div>
-            )}
-
-            {/* Name Title */}
-            <div className="relative mb-3">
-              <h1 className="text-4xl sm:text-6xl lg:text-7xl font-extrabold text-white tracking-tight leading-tight">
-                Hi, I'm <span className="bg-clip-text text-transparent bg-gradient-to-r from-blue-400 via-cyan-300 to-indigo-400">{profile.name}</span>
-              </h1>
-            </div>
-
-            {/* Role Subtitle */}
-            <div className="flex items-center gap-2 mb-4 text-xl sm:text-2xl lg:text-3xl font-medium text-cyan-400/90">
-              <Terminal className="w-6 h-6 text-cyan-400 shrink-0" />
-              <h2>{profile.role}</h2>
-            </div>
-
-            {/* Description & Bio Paragraph (Strictly Left Aligned) */}
-            <p className="text-zinc-300 text-base sm:text-lg lg:text-xl leading-relaxed max-w-2xl mb-8 font-normal">
-              {profile.tagline} {profile.bio}
-            </p>
-
-            {/* Left-Aligned Action Buttons */}
-            <div className="flex flex-wrap items-center gap-4 mb-10 w-full sm:w-auto">
-              {/* Primary CTA: Get in Touch / Inquire */}
+            {/* Primary & Secondary Actions */}
+            <motion.div variants={itemVariants} className="flex flex-wrap items-center gap-3 mb-8">
               <button
+                type="button"
                 onClick={onOpenContact}
-                className="group relative inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-xl font-bold text-sm sm:text-base text-black bg-gradient-to-r from-cyan-400 via-teal-300 to-blue-400 hover:from-cyan-300 hover:to-blue-300 shadow-[0_0_25px_rgba(56,189,248,0.3)] hover:shadow-[0_0_35px_rgba(56,189,248,0.5)] transition-all duration-300 active:scale-95 cursor-pointer"
+                className="group btn-primary inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-lg text-sm font-medium cursor-pointer active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/50"
               >
-                <span>Get in Touch</span>
-                <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                <span>Get in touch</span>
+                <ArrowRight className="w-4 h-4 stroke-[1.5] transition-transform duration-150 group-hover:translate-x-0.5" />
               </button>
 
-              {/* Secondary CTA: View Projects */}
               <a
                 href="#projects"
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-zinc-200 bg-zinc-900/90 hover:bg-zinc-800 border border-zinc-800 hover:border-cyan-500/50 hover:text-white transition-all duration-300 active:scale-95 cursor-pointer"
+                className="btn-secondary inline-flex items-center justify-center px-5 py-2.5 rounded-lg text-sm font-medium cursor-pointer active:scale-[0.98] whitespace-nowrap shrink-0 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-400/50"
               >
-                <span>View Projects</span>
+                View projects
               </a>
 
-              {/* Download CV CTA */}
               <a
-                href={profile.resumeUrl && profile.resumeUrl !== '#' ? profile.resumeUrl : 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'}
+                href={
+                  profile.resumeUrl && profile.resumeUrl !== '#'
+                    ? profile.resumeUrl
+                    : 'https://www.w3.org/WAI/ER/tests/xhtml/testfiles/resources/pdf/dummy.pdf'
+                }
                 download="Kamrul_Hasan_Resume.pdf"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl font-semibold text-sm sm:text-base text-zinc-300 hover:text-cyan-300 bg-zinc-900/60 hover:bg-zinc-900 border border-zinc-800 hover:border-cyan-500/50 transition-all duration-300 cursor-pointer"
+                className="group inline-flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium text-ink-secondary hover:text-ink-primary transition-colors duration-150 whitespace-nowrap shrink-0"
               >
-                <Download className="w-4 h-4" />
+                <Download className="w-4 h-4 stroke-[1.5] transition-transform duration-150 group-hover:translate-y-0.5" />
                 <span>Resume</span>
               </a>
-            </div>
+            </motion.div>
 
-            {/* Quick Social & Location Bar */}
-            <div className="flex flex-wrap items-center gap-5 pt-6 border-t border-zinc-900/90 w-full max-w-2xl">
-              <div className="flex items-center gap-2.5">
+            {/* Social Links & Location */}
+            <motion.div
+              variants={itemVariants}
+              className="flex flex-wrap items-center gap-5 pt-6 border-t border-hairline w-full max-w-xl"
+            >
+              <div className="flex items-center gap-2">
                 <a
                   href={profile.githubUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-white hover:bg-zinc-800 border border-zinc-800 transition-all"
-                  title="GitHub Profile"
+                  aria-label="GitHub profile"
+                  title="GitHub"
+                  className="w-9 h-9 rounded-lg surface-card hover:bg-[var(--bg-raised)] hover:-translate-y-0.5 text-ink-secondary hover:text-ink-primary transition-all duration-150 flex items-center justify-center"
                 >
-                  <Github className="w-4 h-4" />
+                  <Github className="w-4 h-4 stroke-[1.5]" />
                 </a>
                 <a
                   href={profile.linkedinUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="p-2.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800 border border-zinc-800 transition-all"
-                  title="LinkedIn Profile"
+                  aria-label="LinkedIn profile"
+                  title="LinkedIn"
+                  className="w-9 h-9 rounded-lg surface-card hover:bg-[var(--bg-raised)] hover:-translate-y-0.5 text-ink-secondary hover:text-ink-primary transition-all duration-150 flex items-center justify-center"
                 >
-                  <Linkedin className="w-4 h-4" />
+                  <Linkedin className="w-4 h-4 stroke-[1.5]" />
                 </a>
                 {profile.facebookUrl && (
                   <a
                     href={profile.facebookUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800 border border-zinc-800 transition-all"
-                    title="Facebook Profile"
+                    aria-label="Facebook profile"
+                    title="Facebook"
+                    className="w-9 h-9 rounded-lg surface-card hover:bg-[var(--bg-raised)] hover:-translate-y-0.5 text-ink-secondary hover:text-ink-primary transition-all duration-150 flex items-center justify-center"
                   >
-                    <Facebook className="w-4 h-4" />
+                    <Facebook className="w-4 h-4 stroke-[1.5]" />
                   </a>
                 )}
                 <a
                   href={`mailto:${profile.email}`}
-                  className="p-2.5 rounded-lg bg-zinc-900 text-zinc-400 hover:text-cyan-400 hover:bg-zinc-800 border border-zinc-800 transition-all"
-                  title="Email Direct"
+                  aria-label="Email directly"
+                  title="Email"
+                  className="w-9 h-9 rounded-lg surface-card hover:bg-[var(--bg-raised)] hover:-translate-y-0.5 text-ink-secondary hover:text-ink-primary transition-all duration-150 flex items-center justify-center"
                 >
-                  <Mail className="w-4 h-4" />
+                  <Mail className="w-4 h-4 stroke-[1.5]" />
                 </a>
               </div>
 
-              <div className="h-4 w-[1px] bg-zinc-800 hidden sm:block" />
+              <span className="text-ink-muted hidden sm:inline" aria-hidden="true">
+                ·
+              </span>
 
-              <div className="flex items-center gap-2 text-xs sm:text-sm text-zinc-400">
-                <MapPin className="w-3.5 h-3.5 text-cyan-400" />
+              <div className="flex items-center gap-2 text-sm text-ink-secondary">
+                <MapPin className="w-4 h-4 stroke-[1.5] text-ink-muted shrink-0" />
                 <span>{profile.location}</span>
               </div>
-            </div>
+            </motion.div>
+          </motion.div>
 
-            {/* Highlights Stats Row */}
-            <div className="grid grid-cols-3 gap-2.5 sm:gap-4 mt-8 w-full max-w-lg">
-              <div className="p-3 sm:p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 shadow-md">
-                <div className="text-xl sm:text-2xl font-bold text-white tracking-tight">{profile.yearsExperience}</div>
-                <div className="text-xs text-zinc-400 mt-0.5 font-medium">Experience</div>
-              </div>
-              <div className="p-3 sm:p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 shadow-md">
-                <div className="text-xl sm:text-2xl font-bold text-cyan-400 tracking-tight">{profile.projectsCompleted}</div>
-                <div className="text-xs text-zinc-400 mt-0.5 font-medium">Projects Built</div>
-              </div>
-              <div className="p-3 sm:p-4 rounded-xl bg-zinc-900/80 border border-zinc-800 shadow-md">
-                <div className="text-xl sm:text-2xl font-bold text-cyan-400 tracking-tight">100%</div>
-                <div className="text-xs text-zinc-400 mt-0.5 font-medium">Remote Friendly</div>
-              </div>
-            </div>
+          {/* Orbiting Tech Portrait Stage */}
+          <div className="lg:col-span-6 flex justify-center lg:justify-end order-first lg:order-last">
+            <motion.div
+              initial={{ opacity: 0, scale: 0.94 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.65, delay: 0.1, ease: EASE_OUT_EXPO }}
+              onMouseMove={handleStageMouseMove}
+              onMouseLeave={handleStageMouseLeave}
+              className="relative flex items-center justify-center w-[336px] h-[336px] sm:w-[492px] sm:h-[492px] lg:w-[516px] lg:h-[516px] select-none"
+            >
+              {/* Soft Ambient White/Silver Backdrop Aura */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-4 rounded-full opacity-25 dark:opacity-35 blur-3xl"
+                style={{
+                  background:
+                    'radial-gradient(circle at 45% 45%, rgba(255, 255, 255, 0.14), rgba(226, 232, 240, 0.06) 48%, transparent 74%)'
+                }}
+              />
 
+              {/* 3 Concentric Orbital Track Rings */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute w-[308px] h-[308px] sm:w-[468px] sm:h-[468px] lg:w-[492px] lg:h-[492px] rounded-full border border-slate-900/15 dark:border-white/25"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute w-[270px] h-[270px] sm:w-[410px] sm:h-[410px] lg:w-[430px] lg:h-[430px] rounded-full border border-slate-900/20 dark:border-white/30"
+              />
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute w-[232px] h-[232px] sm:w-[352px] sm:h-[352px] lg:w-[368px] lg:h-[368px] rounded-full border border-slate-900/15 dark:border-white/25"
+              />
+
+              {/* Orbiting Tech Stack Badges (Synchronized orbital speed with 60° separation to prevent collision) */}
+              {orderedBadges.map((badge, index) => {
+                const slot = ORBIT_SLOTS[index];
+                const isHovered = hoveredBadge === badge.id;
+
+                return (
+                  <motion.div
+                    key={badge.id}
+                    aria-hidden="false"
+                    className={`pointer-events-none absolute ${getRingSizeClass(slot.ring)}`}
+                    initial={{ rotate: slot.initialDeg }}
+                    animate={{ rotate: slot.initialDeg + 360 }}
+                    transition={{
+                      duration: slot.duration,
+                      repeat: Infinity,
+                      ease: 'linear'
+                    }}
+                  >
+                    {/* Anchor at Top-Center of the Rotating Ring (12 o'clock before initialDeg offset) */}
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-auto">
+                      {/* Counter-rotate so icon stays upright */}
+                      <motion.div
+                        initial={{ rotate: -slot.initialDeg }}
+                        animate={{ rotate: -slot.initialDeg - 360 }}
+                        transition={{
+                          duration: slot.duration,
+                          repeat: Infinity,
+                          ease: 'linear'
+                        }}
+                      >
+                        <motion.button
+                          type="button"
+                          onClick={() => onBadgeClick?.(badge.name)}
+                          onMouseEnter={() => setHoveredBadge(badge.id)}
+                          onMouseLeave={() => setHoveredBadge(null)}
+                          whileHover={{ scale: 1.18 }}
+                          whileTap={{ scale: 0.94 }}
+                          aria-label={badge.name}
+                          title={badge.name}
+                          className="relative w-10 h-10 sm:w-12 sm:h-12 rounded-full bg-white/95 dark:bg-[#11151d]/95 border border-slate-300/80 dark:border-white/20 shadow-[0_6px_20px_rgba(15,23,42,0.12)] hover:shadow-[0_8px_26px_rgba(15,23,42,0.2)] dark:shadow-[0_0_20px_rgba(255,255,255,0.26)] dark:hover:shadow-[0_0_28px_rgba(255,255,255,0.45)] flex items-center justify-center p-2 sm:p-2.5 backdrop-blur-md cursor-pointer transition-[border-color,box-shadow] duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+                        >
+                          {badge.imageUrl && (
+                            <img
+                              src={badge.imageUrl}
+                              alt={badge.name}
+                              className="w-full h-full object-contain"
+                            />
+                          )}
+                          {isHovered && (
+                            <span className="pointer-events-none absolute -bottom-7 left-1/2 -translate-x-1/2 px-2 py-0.5 rounded-md bg-[var(--bg-surface)] border border-hairline text-[10px] font-mono text-ink-primary whitespace-nowrap shadow-md">
+                              {badge.name}
+                            </span>
+                          )}
+                        </motion.button>
+                      </motion.div>
+                    </div>
+                  </motion.div>
+                );
+              })}
+
+              {/* Central Organic Morphing Blob Portrait with Subtle Low-White Rim */}
+              <motion.div
+                style={{ x: parallaxX, y: parallaxY }}
+                className="relative z-10 w-[186px] h-[186px] sm:w-[278px] sm:h-[278px] lg:w-[292px] lg:h-[292px]"
+              >
+                <motion.div
+                  animate={{ borderRadius: BLOB_SHAPES }}
+                  transition={{
+                    duration: 11,
+                    repeat: Infinity,
+                    ease: 'easeInOut'
+                  }}
+                  className="w-full h-full p-[2px] bg-gradient-to-br from-slate-300/70 via-slate-200/50 to-slate-400/50 dark:from-white/45 dark:via-white/25 dark:to-white/10 shadow-[0_8px_28px_rgba(15,23,42,0.08)] dark:shadow-[0_0_24px_rgba(255,255,255,0.1)]"
+                >
+                  <motion.div
+                    animate={{ borderRadius: BLOB_SHAPES }}
+                    transition={{
+                      duration: 11,
+                      repeat: Infinity,
+                      ease: 'easeInOut'
+                    }}
+                    className="w-full h-full overflow-hidden bg-[var(--bg-raised)]"
+                  >
+                    <img
+                      src={resolveImageUrl(portraitImage, profile.avatarUrl || '')}
+                      alt={profile.name}
+                      referrerPolicy="no-referrer"
+                      decoding="sync"
+                      fetchPriority="high"
+                      className="w-full h-full object-cover object-[50%_20%] brightness-[1.02] contrast-[1.07] saturate-[1.05]"
+                    />
+                  </motion.div>
+                </motion.div>
+              </motion.div>
+            </motion.div>
           </div>
-
         </div>
 
-      </div>
-
-      {/* Animated Moving Accent Beam between Home (Hero) and About Section */}
-      <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-zinc-800/80 overflow-hidden z-20">
-        <motion.div
-          className="h-full w-1/3 bg-gradient-to-r from-transparent via-cyan-400 to-transparent shadow-[0_0_12px_#22d3ee]"
-          animate={{ x: ['-100%', '300%'] }}
-          transition={{
-            repeat: Infinity,
-            duration: 3,
-            ease: 'linear',
-          }}
-        />
+        {/* Full-Width Key Figures Row Below Hero Split */}
+        <div className="mt-10 lg:mt-14 pt-8 border-t border-hairline grid grid-cols-3 gap-6 sm:gap-8 max-w-3xl">
+          <Reveal delay={0.05} y={10}>
+            <div className="text-2xl sm:text-3xl font-semibold text-ink-primary font-mono tabular-nums tracking-tight">
+              <AnimatedCounter value={profile.yearsExperience} />
+            </div>
+            <div className="text-xs sm:text-sm text-ink-secondary mt-1">
+              Years building
+            </div>
+          </Reveal>
+          <Reveal delay={0.1} y={10}>
+            <div className="text-2xl sm:text-3xl font-semibold text-accent font-mono tabular-nums tracking-tight">
+              <AnimatedCounter value={profile.projectsCompleted} />
+            </div>
+            <div className="text-xs sm:text-sm text-ink-secondary mt-1">
+              Projects shipped
+            </div>
+          </Reveal>
+          <Reveal delay={0.15} y={10}>
+            <div className="text-2xl sm:text-3xl font-semibold text-ink-primary font-mono tabular-nums tracking-tight">
+              <AnimatedCounter value="24h" />
+            </div>
+            <div className="text-xs sm:text-sm text-ink-secondary mt-1">
+              Response window
+            </div>
+          </Reveal>
+        </div>
       </div>
     </section>
   );
 };
+
+

@@ -1,5 +1,7 @@
-import React from "react";
-import { Code2, ArrowUp } from "lucide-react";
+import React from 'react';
+import { motion } from 'motion/react';
+import { Code2 } from 'lucide-react';
+import { EASE_OUT_EXPO, Reveal, AnimatedCounter } from './MotionPrimitives';
 
 interface AboutSectionProps {
   portraitImage?: string;
@@ -9,122 +11,100 @@ interface AboutSectionProps {
 }
 
 export const AboutSection: React.FC<AboutSectionProps> = ({
-  portraitImage = "https://images.unsplash.com/photo-1534528741775-53994a69daeb?q=80&w=800&auto=format&fit=crop",
-  name = "Kamrul Hasan Sojib",
-  yearsCoding = "3+",
-  projectsDone = "15+",
+  portraitImage = '',
+  name = 'Kamrul Hasan Sojib',
+  yearsCoding = '2+',
+  projectsDone = '4+'
 }) => {
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  };
-
   return (
-    <section
-      id="about"
-      className="py-24 bg-black text-white border-b border-zinc-900/80 relative overflow-hidden"
-    >
-      {/* Background ambient lighting */}
-      <div className="absolute top-1/3 left-10 w-[450px] h-[300px] bg-blue-600/10 blur-[130px] rounded-full pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <section id="about" className="py-20 lg:py-24 surface-canvas border-b border-hairline">
+      <div className="max-w-6xl mx-auto px-6 sm:px-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          {/* Left Column: Portrait Card with Square Aspect Ratio & Floating Badge */}
-          <div className="lg:col-span-5 relative group">
-            <div className="relative rounded-3xl overflow-hidden border border-zinc-800/80 bg-zinc-950 shadow-2xl">
-              {/* Square Portrait Image Container */}
-              <div className="aspect-square w-full overflow-hidden bg-zinc-900 relative">
+          {/* Portrait */}
+          <Reveal className="lg:col-span-5">
+            <div className="group rounded-2xl surface-card p-2 max-w-md mx-auto lg:mx-0 hover:border-neutral-400 dark:hover:border-white/30 transition-colors duration-200">
+              <div className="relative aspect-[30/37] w-full rounded-xl overflow-hidden bg-[var(--bg-raised)]">
                 <img
                   src={portraitImage}
                   alt={name}
                   referrerPolicy="no-referrer"
-                  className="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-700 brightness-95 group-hover:brightness-100"
+                  className="w-full h-full object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.02]"
                 />
-              </div>
-
-              {/* Overlaid Floating Glassmorphism Badge */}
-              <div className="absolute bottom-4 left-4 right-4 p-3.5 rounded-2xl bg-zinc-900/60 backdrop-blur-xl border border-white/10 shadow-xl flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-blue-600/30 border border-blue-500/30 text-blue-400 flex items-center justify-center shrink-0">
-                  <Code2 className="w-4 h-4" />
-                </div>
-                <div>
-                  <h4 className="text-sm font-semibold text-white tracking-wide">
-                    Clean Code Advocate
-                  </h4>
-                  <p className="text-xs sm:text-sm text-zinc-300 font-medium mt-0.5">
-                    Committed to Best Practices
-                  </p>
-                </div>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-black/70 via-black/25 to-transparent"
+                />
+                <motion.div
+                  initial={{ opacity: 0, y: 10 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.3 }}
+                  transition={{ duration: 0.45, delay: 0.15, ease: EASE_OUT_EXPO }}
+                  className="absolute inset-x-3 bottom-3 sm:inset-x-4 sm:bottom-4 rounded-xl bg-black/55 backdrop-blur-md border border-white/20 group-hover:border-white/35 px-3.5 py-3 shadow-lg transition-colors duration-200 flex items-center gap-3.5"
+                >
+                  <div className="w-10 h-10 rounded-lg bg-white/15 border border-white/25 flex items-center justify-center text-white shrink-0">
+                    <Code2 className="w-4 h-4 stroke-[1.75]" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-sm sm:text-[15px] font-semibold text-white leading-tight truncate">
+                      Clean Code Advocate
+                    </p>
+                    <p className="text-xs sm:text-[13px] text-white/80 mt-0.5 leading-tight truncate">
+                      Committed to Best Practices
+                    </p>
+                  </div>
+                </motion.div>
               </div>
             </div>
-          </div>
+          </Reveal>
 
-          {/* Right Column: Heading, Bio Paragraphs & Metric Stat Cards */}
-          <div className="lg:col-span-7 flex flex-col justify-between space-y-6">
+          {/* Engineering Background Copy */}
+          <Reveal delay={0.08} className="lg:col-span-7 space-y-6">
             <div>
-              {/* Large Main Heading */}
-              <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-blue-400 tracking-tight mb-6">
-                Engineering
+              <p className="font-mono text-xs text-ink-muted mb-2 tabular-nums">
+                01 · Engineering background
+              </p>
+              <h2 className="text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">
+                Software foundations and frontend craft
               </h2>
-
-              {/* Body Text Paragraphs */}
-              <div className="space-y-5 text-zinc-300 text-base sm:text-lg leading-relaxed font-normal">
-                <p>
-                  Hello! I'm {name}, a passionate Computer Science undergraduate
-                  and a react developer. I build modern, responsive, and
-                  user-friendly interfaces with clean, maintainable code and
-                  attention to detail.
-                </p>
-
-                <p>
-                  Currently, I specialize in the MERN stack (MongoDB, Express,
-                  React, Node), focusing on building seamless web applications.
-                  I believe that writing clean, efficient, and scalable code is
-                  not just a preference but a necessity in the modern tech
-                  landscape.
-                </p>
-
-                <p>
-                  Beyond web development, I work on AI/Deep Learning—especially
-                  NLP—and I enjoy problem solving through competitive
-                  programming, where I practice algorithms and write efficient
-                  solutions in C/C++.
-                </p>
-              </div>
             </div>
 
-            {/* Bottom Stat Cards Grid */}
-            <div className="grid grid-cols-2 gap-4 sm:gap-6 pt-2">
-              <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 sm:p-5 hover:border-blue-500/40 transition-colors">
-                <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {yearsCoding}
+            <div className="space-y-4 text-ink-secondary text-base leading-relaxed font-normal max-w-2xl">
+              <p>
+                I am {name}, a Computer Science undergraduate at ULAB focused on building fast, accessible React web applications and maintainable TypeScript interfaces.
+              </p>
+
+              <p>
+                Alongside frontend engineering, I work across the MERN stack (MongoDB, Express, React, Node.js) and integrate REST APIs so products ship without backend bottlenecks.
+              </p>
+
+              <p>
+                Outside product builds, I practice competitive programming and data structures in C and C++, and research deep learning models for medical image analysis.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-6 pt-6 border-t border-hairline max-w-md">
+              <div>
+                <div className="text-2xl font-semibold font-mono tabular-nums text-ink-primary">
+                  <AnimatedCounter value={yearsCoding} />
                 </div>
-                <div className="text-xs sm:text-sm font-semibold text-zinc-300 uppercase tracking-wider mt-1">
-                  Years Coding
+                <div className="text-sm text-ink-secondary mt-1">
+                  Years coding
                 </div>
               </div>
 
-              <div className="bg-zinc-900/80 border border-zinc-800 rounded-xl p-4 sm:p-5 hover:border-blue-500/40 transition-colors">
-                <div className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
-                  {projectsDone}
+              <div>
+                <div className="text-2xl font-semibold font-mono tabular-nums text-ink-primary">
+                  <AnimatedCounter value={projectsDone} />
                 </div>
-                <div className="text-xs sm:text-sm font-semibold text-zinc-300 uppercase tracking-wider mt-1">
-                  Projects Done
+                <div className="text-sm text-ink-secondary mt-1">
+                  Featured builds
                 </div>
               </div>
             </div>
-          </div>
+          </Reveal>
         </div>
       </div>
-
-      {/* Floating Scroll To Top Button at bottom right - Hidden on mobile to prevent bottom bar scrolling interference */}
-      <button
-        type="button"
-        onClick={scrollToTop}
-        className="hidden md:flex fixed bottom-6 right-6 z-40 p-3.5 rounded-full bg-blue-600 text-white shadow-lg shadow-blue-600/30 hover:bg-blue-500 hover:scale-110 active:scale-95 transition-all cursor-pointer items-center justify-center"
-        aria-label="Scroll to top"
-      >
-        <ArrowUp className="w-5 h-5" />
-      </button>
     </section>
   );
 };
+

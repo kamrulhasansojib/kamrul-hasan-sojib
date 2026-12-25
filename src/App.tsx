@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { MotionConfig } from 'motion/react';
 import { BrowserRouter, Routes, Route } from './lib/router';
 import { Navbar } from './components/Navbar';
 import { Home } from './pages/Home';
@@ -85,81 +86,79 @@ export default function App() {
   };
 
   return (
-    <BrowserRouter>
-      <div className={`min-h-screen font-sans transition-colors duration-300 selection:bg-cyan-500 selection:text-black ${
-        isDarkMode 
-          ? 'bg-black text-white dark-theme' 
-          : 'bg-slate-50 text-slate-900 light-mode-wrapper'
-      }`}>
-        
-        {/* Top Navbar */}
-        <Navbar
-          profile={activeProfile}
-          onOpenContact={handleOpenContact}
-          isDarkMode={isDarkMode}
-          onToggleTheme={toggleTheme}
-        />
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <div className="min-h-screen font-sans surface-canvas transition-colors duration-150 selection:bg-cyan-500/20 selection:text-cyan-200">
+          
+          {/* Top Navbar */}
+          <Navbar
+            profile={activeProfile}
+            onOpenContact={handleOpenContact}
+            isDarkMode={isDarkMode}
+            onToggleTheme={toggleTheme}
+          />
 
-        {/* Dynamic Route Pages */}
-        <Routes>
-          <Route 
-            path="/" 
-            element={
-              <Home 
-                profile={activeProfile}
-                projects={projects}
-                cropStyle={cropStyle}
-                backgroundPattern={backgroundPattern}
-                accentGradient={accentGradient}
-                badges={badges}
-                onOpenContact={handleOpenContact}
-                onBadgeClick={handleBadgeClick}
-                onSelectProject={(proj) => setSelectedProject(proj)}
-              />
-            } 
-          />
-          <Route 
-            path="/services" 
-            element={<ServicesPage onOpenContact={handleOpenContact} />} 
-          />
-          <Route 
-            path="/projects" 
-            element={
-              <ProjectsPage 
-                projects={projects} 
-                onSelectProject={(proj) => setSelectedProject(proj)} 
-                onOpenContact={handleOpenContact} 
-              />
-            } 
-          />
-          <Route 
-            path="*" 
-            element={
-              <Home 
-                profile={activeProfile}
-                projects={projects}
-                cropStyle={cropStyle}
-                backgroundPattern={backgroundPattern}
-                accentGradient={accentGradient}
-                badges={badges}
-                onOpenContact={handleOpenContact}
-                onBadgeClick={handleBadgeClick}
-                onSelectProject={(proj) => setSelectedProject(proj)}
-              />
-            } 
-          />
-        </Routes>
+          {/* Dynamic Route Pages */}
+          <Routes>
+            <Route 
+              path="/" 
+              element={
+                <Home 
+                  profile={activeProfile}
+                  projects={projects}
+                  cropStyle={cropStyle}
+                  backgroundPattern={backgroundPattern}
+                  accentGradient={accentGradient}
+                  badges={badges}
+                  onOpenContact={handleOpenContact}
+                  onBadgeClick={handleBadgeClick}
+                  onSelectProject={(proj) => setSelectedProject(proj)}
+                />
+              } 
+            />
+            <Route 
+              path="/services" 
+              element={<ServicesPage onOpenContact={handleOpenContact} />} 
+            />
+            <Route 
+              path="/projects" 
+              element={
+                <ProjectsPage 
+                  projects={projects} 
+                  onSelectProject={(proj) => setSelectedProject(proj)} 
+                  onOpenContact={handleOpenContact} 
+                />
+              } 
+            />
+            <Route 
+              path="*" 
+              element={
+                <Home 
+                  profile={activeProfile}
+                  projects={projects}
+                  cropStyle={cropStyle}
+                  backgroundPattern={backgroundPattern}
+                  accentGradient={accentGradient}
+                  badges={badges}
+                  onOpenContact={handleOpenContact}
+                  onBadgeClick={handleBadgeClick}
+                  onSelectProject={(proj) => setSelectedProject(proj)}
+                />
+              } 
+            />
+          </Routes>
 
-        {/* Footer */}
-        <Footer profile={activeProfile} />
+          {/* Footer */}
+          <Footer profile={activeProfile} />
 
-        {/* Project Details Modal */}
-        <ProjectModal
-          project={selectedProject}
-          onClose={() => setSelectedProject(null)}
-        />
-      </div>
-    </BrowserRouter>
+          {/* Project Details Modal */}
+          <ProjectModal
+            project={selectedProject}
+            onClose={() => setSelectedProject(null)}
+          />
+        </div>
+      </BrowserRouter>
+    </MotionConfig>
   );
 }
 

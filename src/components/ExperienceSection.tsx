@@ -1,37 +1,21 @@
-import React, { useState, useEffect } from "react";
-import {
-  Briefcase,
-  GraduationCap,
-  Calendar,
-  Award,
-  BookOpen,
-  CheckCircle2,
-  Sparkles,
-} from "lucide-react";
-import { experienceItems, educationItems } from "../data/portfolioData";
-import { AnimatedMovingLines } from "./AnimatedMovingLines";
+import React, { useState, useEffect } from 'react';
+import { motion, AnimatePresence } from 'motion/react';
+import { Briefcase, GraduationCap, Calendar, Building2, BookOpen } from 'lucide-react';
+import { experienceItems, educationItems } from '../data/portfolioData';
+import { EASE_OUT_EXPO, Reveal } from './MotionPrimitives';
 
 interface ExpandableDescriptionProps {
   description: string;
-  accentColor?: "cyan" | "purple";
 }
 
-const ExpandableDescription: React.FC<ExpandableDescriptionProps> = ({
-  description,
-  accentColor = "cyan",
-}) => {
+const ExpandableDescription: React.FC<ExpandableDescriptionProps> = ({ description }) => {
   const [isExpanded, setIsExpanded] = useState(false);
 
-  const hoverTextClass =
-    accentColor === "purple"
-      ? "text-purple-400 hover:text-purple-300"
-      : "text-cyan-400 hover:text-cyan-300";
-
   return (
-    <div className="pt-2">
+    <div className="pt-1">
       <p
-        className={`text-zinc-300 text-base sm:text-lg leading-relaxed ${
-          !isExpanded ? "line-clamp-3 sm:line-clamp-none" : ""
+        className={`text-ink-secondary text-sm sm:text-base leading-relaxed ${
+          !isExpanded ? 'line-clamp-3 sm:line-clamp-none' : ''
         }`}
       >
         {description}
@@ -39,238 +23,388 @@ const ExpandableDescription: React.FC<ExpandableDescriptionProps> = ({
       <button
         type="button"
         onClick={() => setIsExpanded(!isExpanded)}
-        className={`sm:hidden mt-1.5 text-xs font-semibold ${hoverTextClass} inline-flex items-center gap-1 cursor-pointer focus:outline-none`}
+        className="sm:hidden mt-1.5 text-xs font-medium text-ink-primary hover:underline cursor-pointer"
       >
-        <span>{isExpanded ? "Read Less" : "Read More..."}</span>
+        {isExpanded ? 'Read less' : 'Read more'}
       </button>
     </div>
   );
 };
 
 export const ExperienceSection: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<"experience" | "education">(
-    "experience",
-  );
+  const [activeTab, setActiveTab] = useState<'experience' | 'education'>('experience');
 
-  const workExperience = experienceItems.filter(
-    (item) => item.type !== "Education",
-  );
+  const workExperience = experienceItems.filter((item) => item.type !== 'Education');
 
-  // Handle hash updates if navigated via navbar (#experience or #education)
   useEffect(() => {
     const handleHashChange = () => {
       const hash = window.location.hash;
-      if (hash === "#education") {
-        setActiveTab("education");
-      } else if (hash === "#experience") {
-        setActiveTab("experience");
+      if (hash === '#education') {
+        setActiveTab('education');
+      } else if (hash === '#experience') {
+        setActiveTab('experience');
       }
     };
 
     handleHashChange();
-    window.addEventListener("hashchange", handleHashChange);
-    return () => window.removeEventListener("hashchange", handleHashChange);
+    window.addEventListener('hashchange', handleHashChange);
+    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
   return (
     <section
       id="experience"
-      className="py-24 bg-black text-white border-b border-zinc-900/80 relative overflow-hidden"
+      className="relative py-20 lg:py-24 surface-canvas border-b border-hairline overflow-hidden"
     >
-      {/* Moving Wave Lines Animated Background */}
-      <AnimatedMovingLines />
+      {/* Anchor for Education link in navbar */}
+      <div id="education" className="absolute -top-20" />
 
-      {/* Invisible anchor for Education link in navbar */}
-      <div id="education" className="absolute -top-24" />
+      {/* Subtle Monochrome Architectural Backdrop */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="absolute inset-0 opacity-30 dark:opacity-20"
+          style={{
+            backgroundImage: 'radial-gradient(var(--border-strong) 1px, transparent 1px)',
+            backgroundSize: '32px 32px',
+            maskImage: 'radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 100%)',
+            WebkitMaskImage:
+              'radial-gradient(ellipse 80% 70% at 50% 40%, #000 20%, transparent 100%)'
+          }}
+        />
+        <div className="absolute -top-24 right-[15%] w-[380px] h-[380px] rounded-full blur-3xl bg-neutral-900/[0.03] dark:bg-white/[0.03]" />
+      </div>
 
-      {/* Background glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[350px] bg-blue-600/5 blur-[160px] rounded-full pointer-events-none" />
-
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 pt-4">
-        {/* Header */}
-        <div className="flex flex-col items-center text-center max-w-2xl mx-auto mb-10">
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-blue-950/60 text-blue-400 border border-blue-500/20 mb-4 shadow-sm">
-            <Sparkles className="w-3.5 h-3.5 text-blue-400" />
-            <span>Career & Academic Journey</span>
+      <div className="relative max-w-6xl mx-auto px-6 sm:px-8">
+        {/* Header + Segmented Control */}
+        <Reveal className="flex flex-col md:flex-row md:items-end justify-between mb-10 gap-6">
+          <div className="max-w-2xl">
+            <p className="font-mono text-xs text-ink-muted mb-2 tabular-nums">
+              05 · Background
+            </p>
+            <h2 className="text-3xl sm:text-4xl font-semibold text-ink-primary tracking-tight">
+              Experience and education
+            </h2>
+            <p className="text-ink-secondary text-base mt-3 leading-relaxed font-normal">
+              {activeTab === 'experience'
+                ? 'Research work, independent product builds, and full-stack software development.'
+                : 'Undergraduate Computer Science coursework and academic foundations.'}
+            </p>
           </div>
 
-          <h2 className="text-4xl sm:text-5xl lg:text-6xl font-extrabold text-white tracking-tight">
-            Experience <span className="text-blue-500">&</span> Education
-          </h2>
-
-          <p className="text-zinc-300 text-sm sm:text-base lg:text-lg mt-3 leading-relaxed">
-            {activeTab === "experience"
-              ? "Hands-on software development experience, tech leadership, and problem-solving achievements."
-              : "Academic background in Computer Science & Engineering, core CS fundamentals, and academic milestones."}
-          </p>
-
-          {/* 2 Toggle Buttons */}
-          <div className="mt-6 flex items-center justify-center gap-2 p-1.5 bg-zinc-950 rounded-2xl border border-zinc-800/90 shadow-xl">
+          {/* Monochrome Segmented Tab Control */}
+          <div
+            role="tablist"
+            aria-label="Switch between experience and education"
+            className="inline-flex items-center p-1 rounded-lg bg-[var(--bg-raised)] border border-hairline self-start md:self-end shrink-0"
+          >
             <button
               type="button"
-              onClick={() => setActiveTab("experience")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "experience"
-                  ? "bg-blue-600 text-white shadow-lg shadow-blue-600/30"
-                  : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+              role="tab"
+              aria-selected={activeTab === 'experience'}
+              onClick={() => setActiveTab('experience')}
+              className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                activeTab === 'experience'
+                  ? 'text-white dark:text-neutral-950'
+                  : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <Briefcase className="w-4 h-4" />
-              <span>Work Experience</span>
+              {activeTab === 'experience' && (
+                <motion.span
+                  layoutId="exp-active-tab"
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  className="absolute inset-0 rounded-md bg-neutral-900 dark:bg-white shadow-xs"
+                />
+              )}
+              <Briefcase className="relative z-10 w-4 h-4 stroke-[1.5]" />
+              <span className="relative z-10">Experience</span>
+              <span
+                className={`relative z-10 font-mono text-[11px] tabular-nums ${
+                  activeTab === 'experience'
+                    ? 'text-white/75 dark:text-neutral-950/70'
+                    : 'text-ink-muted'
+                }`}
+              >
+                0{workExperience.length}
+              </span>
             </button>
 
             <button
               type="button"
-              onClick={() => setActiveTab("education")}
-              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold transition-all cursor-pointer ${
-                activeTab === "education"
-                  ? "bg-purple-600 text-white shadow-lg shadow-purple-600/30"
-                  : "text-zinc-400 hover:text-white hover:bg-zinc-900"
+              role="tab"
+              aria-selected={activeTab === 'education'}
+              onClick={() => setActiveTab('education')}
+              className={`relative inline-flex items-center gap-2 px-4 py-2 rounded-md text-xs sm:text-sm font-medium transition-colors duration-150 cursor-pointer whitespace-nowrap ${
+                activeTab === 'education'
+                  ? 'text-white dark:text-neutral-950'
+                  : 'text-ink-secondary hover:text-ink-primary'
               }`}
             >
-              <GraduationCap className="w-4 h-4" />
-              <span>Education</span>
+              {activeTab === 'education' && (
+                <motion.span
+                  layoutId="exp-active-tab"
+                  transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+                  className="absolute inset-0 rounded-md bg-neutral-900 dark:bg-white shadow-xs"
+                />
+              )}
+              <GraduationCap className="relative z-10 w-4 h-4 stroke-[1.5]" />
+              <span className="relative z-10">Education</span>
+              <span
+                className={`relative z-10 font-mono text-[11px] tabular-nums ${
+                  activeTab === 'education'
+                    ? 'text-white/75 dark:text-neutral-950/70'
+                    : 'text-ink-muted'
+                }`}
+              >
+                0{educationItems.length}
+              </span>
             </button>
           </div>
-        </div>
+        </Reveal>
 
-        {/* Tab Content: Experience */}
-        {activeTab === "experience" && (
-          <div className="max-w-5xl mx-auto space-y-8 relative">
-            <div className="hidden sm:block absolute top-6 bottom-6 left-6 sm:left-8 w-[2px] bg-gradient-to-b from-blue-500/40 via-cyan-500/20 to-transparent" />
-
-            {workExperience.map((item) => (
-              <div key={item.id} className="relative pl-0 sm:pl-20 group">
-                {/* Node Icon Circle (hidden on mobile) */}
-                <div className="hidden sm:flex absolute left-3 sm:left-5 top-2 -translate-x-1/2 w-9 h-9 rounded-full bg-zinc-950 border border-zinc-700 group-hover:border-cyan-400 group-hover:bg-cyan-950/90 transition-all items-center justify-center text-cyan-400 z-10 shadow-xl shadow-cyan-950/50">
-                  <Briefcase className="w-4 h-4" />
+        {/* Animated Tab Content */}
+        <AnimatePresence mode="wait">
+          {activeTab === 'experience' ? (
+            <motion.div
+              key="experience"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              className="space-y-6"
+            >
+              {/* Monochrome Summary Strip */}
+              <div className="rounded-xl bg-[var(--bg-surface)]/95 border border-hairline grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Current focus
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary">
+                    Medical AI Research &amp; Web Engineering
+                  </p>
                 </div>
-
-                {/* Card Container */}
-                <div className="p-5 sm:p-9 lg:p-10 rounded-2xl sm:rounded-3xl bg-zinc-950/80 border border-zinc-800/80 hover:border-cyan-500/50 transition-all duration-300 shadow-2xl backdrop-blur-xl relative overflow-hidden group-hover:shadow-cyan-950/30">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-cyan-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-cyan-500/10 transition-all" />
-
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-4 border-b border-zinc-900/80">
-                    <div>
-                      <h3 className="text-2xl sm:text-3xl font-bold text-white group-hover:text-cyan-300 transition-colors tracking-tight">
-                        {item.role}
-                      </h3>
-                      <p className="text-cyan-400 font-semibold text-base sm:text-lg mt-1 flex items-center gap-2">
-                        <span>{item.company}</span>
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-1.5 text-sm sm:text-base text-zinc-300 font-mono bg-zinc-900/90 px-4 py-2 rounded-full w-fit border border-zinc-800 shrink-0 shadow-inner">
-                      <Calendar className="w-4 h-4 text-cyan-400" />
-                      <span>{item.period}</span>
-                    </div>
-                  </div>
-
-                  <ExpandableDescription
-                    description={item.description}
-                    accentColor="cyan"
-                  />
-
-                  <div className="space-y-3 pt-2">
-                    <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider">
-                      Key Contributions & Impact
-                    </h4>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {item.achievements.map((ach, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 text-sm text-zinc-200 bg-zinc-900/40 p-2.5 sm:p-3 rounded-xl border border-zinc-800/60"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
-                          <span className="leading-snug">{ach}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-
-                  <div className="pt-4 border-t border-zinc-900/80 flex flex-wrap items-center gap-2">
-                    <span className="text-sm font-semibold text-zinc-400 mr-2">
-                      Technologies:
-                    </span>
-                    {item.skillsUsed.map((sk, idx) => (
-                      <span
-                        key={idx}
-                        className="px-3 py-1.5 rounded-xl text-sm font-mono font-medium bg-zinc-900/90 text-cyan-300 border border-cyan-500/20 hover:border-cyan-400/50 transition-colors"
-                      >
-                        {sk}
-                      </span>
-                    ))}
-                  </div>
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Primary workspace
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary">
+                    ULAB Capstone · Self-Directed Builds
+                  </p>
+                </div>
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Delivery scope
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary">
+                    React UI · REST APIs · Deep Learning
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
 
-        {/* Tab Content: Education */}
-        {activeTab === "education" && (
-          <div className="max-w-5xl mx-auto space-y-8 relative">
-            <div className="hidden sm:block absolute top-6 bottom-6 left-6 sm:left-8 w-[2px] bg-gradient-to-b from-purple-500/40 via-purple-500/20 to-transparent" />
+              {/* Timeline Entries */}
+              <div className="relative space-y-6 md:pl-12">
+                {/* Vertical Spine */}
+                <div
+                  aria-hidden="true"
+                  className="hidden md:block absolute left-4 top-6 bottom-6 w-[1px] bg-[var(--border-hairline)]"
+                />
 
-            {educationItems.map((item) => (
-              <div key={item.id} className="relative pl-0 sm:pl-20 group">
-                {/* Node Icon Circle (hidden on mobile) */}
-                <div className="hidden sm:flex absolute left-3 sm:left-5 top-2 -translate-x-1/2 w-9 h-9 rounded-full bg-zinc-950 border border-zinc-700 group-hover:border-purple-400 group-hover:bg-purple-950/90 transition-all items-center justify-center text-purple-400 z-10 shadow-xl shadow-purple-950/50">
-                  <GraduationCap className="w-4 h-4" />
+                {workExperience.map((item, idx) => (
+                  <div key={item.id} className="relative group">
+                    {/* Monochrome Timeline Node */}
+                    <div
+                      aria-hidden="true"
+                      className="hidden md:flex absolute -left-12 top-7 w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] group-hover:bg-neutral-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-neutral-950 items-center justify-center font-mono text-xs font-medium text-ink-primary tabular-nums transition-colors duration-200 z-10"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </div>
+
+                    <div className="relative p-6 sm:p-8 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-hairline hover:border-neutral-400 dark:hover:border-white/30 transition-[border-color,transform] duration-200 space-y-5 overflow-hidden shadow-xs">
+                      {/* Top Hover Hairline */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-neutral-900/50 dark:via-white/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      />
+
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-4 border-b border-hairline">
+                        <div>
+                          <div className="flex items-center gap-2 font-mono text-xs text-ink-muted mb-1.5">
+                            <span className="md:hidden tabular-nums">
+                              {String(idx + 1).padStart(2, '0')} ·
+                            </span>
+                            <Building2 className="w-3.5 h-3.5 stroke-[1.5] text-ink-primary shrink-0" />
+                            <span className="text-ink-primary font-medium">
+                              {item.company}
+                            </span>
+                          </div>
+                          <h3 className="text-xl font-semibold text-ink-primary tracking-tight">
+                            {item.role}
+                          </h3>
+                        </div>
+
+                        <div className="flex items-center gap-2 text-xs sm:text-sm text-ink-secondary font-mono tabular-nums shrink-0 md:pt-1">
+                          <Calendar className="w-4 h-4 stroke-[1.5] text-ink-muted" />
+                          <span>{item.period}</span>
+                        </div>
+                      </div>
+
+                      <ExpandableDescription description={item.description} />
+
+                      <div className="pt-2">
+                        <h4 className="text-xs font-mono text-ink-muted mb-3">
+                          Key contributions
+                        </h4>
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5 text-sm text-ink-secondary">
+                          {item.achievements.map((ach, aIdx) => (
+                            <li key={aIdx} className="flex items-start gap-2.5">
+                              <span
+                                className="text-ink-muted font-mono text-xs tabular-nums mt-0.5 shrink-0"
+                                aria-hidden="true"
+                              >
+                                {String(aIdx + 1).padStart(2, '0')}
+                              </span>
+                              <span className="leading-relaxed text-ink-primary/90">
+                                {ach}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      <div className="pt-4 border-t border-hairline flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-muted">
+                        <span className="text-ink-primary font-medium">Stack:</span>
+                        <span>{item.skillsUsed.join(' · ')}</span>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="education"
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease: EASE_OUT_EXPO }}
+              className="space-y-6"
+            >
+              {/* Monochrome Academic Summary Strip */}
+              <div className="rounded-xl bg-[var(--bg-surface)]/95 border border-hairline grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[var(--border-hairline)]">
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Current degree
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary">
+                    B.Sc in CSE · ULAB
+                  </p>
                 </div>
-
-                <div className="p-5 sm:p-9 lg:p-10 rounded-2xl sm:rounded-3xl bg-zinc-950/80 border border-zinc-800/80 hover:border-purple-500/50 transition-all duration-300 shadow-2xl backdrop-blur-xl relative overflow-hidden group-hover:shadow-purple-950/30">
-                  <div className="absolute top-0 right-0 w-64 h-64 bg-purple-500/5 rounded-full blur-3xl pointer-events-none group-hover:bg-purple-500/10 transition-all" />
-
-                  <div className="flex flex-col md:flex-row md:items-start justify-between gap-4 pb-4 border-b border-zinc-900/80">
-                    <div>
-                      <h3 className="text-2xl sm:text-3xl font-bold text-white group-hover:text-purple-300 transition-colors tracking-tight">
-                        {item.degree}
-                      </h3>
-                      <p className="text-purple-400 font-semibold text-base sm:text-lg mt-1">
-                        {item.institution}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap md:flex-col lg:flex-row items-start lg:items-center gap-2.5 shrink-0">
-                      <div className="flex items-center gap-1.5 text-sm sm:text-base text-zinc-300 font-mono bg-zinc-900/90 px-4 py-2 rounded-full border border-zinc-800 shadow-inner">
-                        <Calendar className="w-4 h-4 text-purple-400" />
-                        <span>{item.period}</span>
-                      </div>
-                      <div className="flex items-center gap-1.5 text-sm sm:text-base text-emerald-400 font-bold bg-emerald-950/60 px-4 py-2 rounded-full border border-emerald-500/30 shadow-md">
-                        <Award className="w-4 h-4" />
-                        <span>{item.grade}</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  <ExpandableDescription
-                    description={item.description}
-                    accentColor="purple"
-                  />
-
-                  <div className="space-y-3 pt-2">
-                    <h4 className="text-xs font-bold text-zinc-400 uppercase tracking-wider flex items-center gap-1.5">
-                      <BookOpen className="w-3.5 h-3.5 text-purple-400" />
-                      <span>Key Academic Highlights</span>
-                    </h4>
-                    <ul className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                      {item.highlights.map((hl, idx) => (
-                        <li
-                          key={idx}
-                          className="flex items-start gap-2.5 text-sm text-zinc-200 bg-zinc-900/40 p-2.5 sm:p-3 rounded-xl border border-zinc-800/60"
-                        >
-                          <CheckCircle2 className="w-4 h-4 text-purple-400 shrink-0 mt-0.5" />
-                          <span className="leading-snug">{hl}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Academic standing
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary tabular-nums">
+                    CGPA 3.3 / 4.00 · Dean&apos;s Honor List
+                  </p>
+                </div>
+                <div className="px-5 py-4">
+                  <span className="font-mono text-[11px] text-ink-muted block mb-1">
+                    Core track
+                  </span>
+                  <p className="text-sm font-medium text-ink-primary">
+                    Software Engineering &amp; Algorithms
+                  </p>
                 </div>
               </div>
-            ))}
-          </div>
-        )}
+
+              {/* Timeline Entries */}
+              <div className="relative space-y-6 md:pl-12">
+                {/* Vertical Spine */}
+                <div
+                  aria-hidden="true"
+                  className="hidden md:block absolute left-4 top-6 bottom-6 w-[1px] bg-[var(--border-hairline)]"
+                />
+
+                {educationItems.map((item, idx) => (
+                  <div key={item.id} className="relative group">
+                    {/* Monochrome Timeline Node */}
+                    <div
+                      aria-hidden="true"
+                      className="hidden md:flex absolute -left-12 top-7 w-8 h-8 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-strong)] group-hover:bg-neutral-900 group-hover:text-white dark:group-hover:bg-white dark:group-hover:text-neutral-950 items-center justify-center font-mono text-xs font-medium text-ink-primary tabular-nums transition-colors duration-200 z-10"
+                    >
+                      {String(idx + 1).padStart(2, '0')}
+                    </div>
+
+                    <div className="relative p-6 sm:p-8 rounded-xl bg-[var(--bg-surface)]/95 backdrop-blur-sm border border-hairline hover:border-neutral-400 dark:hover:border-white/30 transition-[border-color,transform] duration-200 space-y-5 overflow-hidden shadow-xs">
+                      {/* Top Hover Hairline */}
+                      <div
+                        aria-hidden="true"
+                        className="pointer-events-none absolute top-0 left-0 right-0 h-[1.5px] bg-gradient-to-r from-transparent via-neutral-900/50 dark:via-white/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+                      />
+
+                      <div className="flex flex-col md:flex-row md:items-start justify-between gap-3 pb-4 border-b border-hairline">
+                        <div>
+                          <div className="flex items-center gap-2 font-mono text-xs text-ink-muted mb-1.5">
+                            <span className="md:hidden tabular-nums">
+                              {String(idx + 1).padStart(2, '0')} ·
+                            </span>
+                            <BookOpen className="w-3.5 h-3.5 stroke-[1.5] text-ink-primary shrink-0" />
+                            <span className="text-ink-primary font-medium">
+                              {item.institution}
+                            </span>
+                          </div>
+                          <h3 className="text-xl font-semibold text-ink-primary tracking-tight">
+                            {item.degree}
+                          </h3>
+                        </div>
+
+                        <div className="flex flex-wrap items-center gap-3 text-xs sm:text-sm font-mono tabular-nums shrink-0 md:pt-1">
+                          <span className="flex items-center gap-1.5 text-ink-secondary">
+                            <Calendar className="w-4 h-4 stroke-[1.5] text-ink-muted" />
+                            <span>{item.period}</span>
+                          </span>
+                          <span className="text-ink-muted" aria-hidden="true">
+                            ·
+                          </span>
+                          <span className="text-ink-primary font-medium">{item.grade}</span>
+                        </div>
+                      </div>
+
+                      <ExpandableDescription description={item.description} />
+
+                      <div className="pt-2">
+                        <h4 className="text-xs font-mono text-ink-muted mb-3">
+                          Academic highlights
+                        </h4>
+                        <ul className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2.5 text-sm text-ink-secondary">
+                          {item.highlights.map((hl, hIdx) => (
+                            <li key={hIdx} className="flex items-start gap-2.5">
+                              <span
+                                className="text-ink-muted font-mono text-xs tabular-nums mt-0.5 shrink-0"
+                                aria-hidden="true"
+                              >
+                                {String(hIdx + 1).padStart(2, '0')}
+                              </span>
+                              <span className="leading-relaxed text-ink-primary/90">
+                                {hl}
+                              </span>
+                            </li>
+                          ))}
+                        </ul>
+                      </div>
+
+                      {item.skills && item.skills.length > 0 && (
+                        <div className="pt-4 border-t border-hairline flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-mono text-ink-muted">
+                          <span className="text-ink-primary font-medium">Coursework:</span>
+                          <span>{item.skills.join(' · ')}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
     </section>
   );
